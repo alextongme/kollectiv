@@ -1,22 +1,30 @@
-[the kollectiv](https://thekollectiv.herokuapp.com/)
+# the kollectiv
+
+**Live demo: https://kollectiv-iota.vercel.app/**
+
+Click **Login**, then **Try Demo**, to sign in as the demo artist and write, edit or delete posts. The demo runs on free hosting and is shared, so posts others leave may show up.
 
 ## Concept
 For some time now, I've been wanting to start a musical collective/brand of NYC DJs/Music Producers with a common interest in sharing their work and throwing recurring events in the NYC area. Just great music, a thriving community, and the chance for local artists to share their work/gigs with local music lovers desperate to find new music. In addition to sharing their work/gigs, I also wanted to allow each artist to have their own personal blog which would feed into a larger blog for the entire website which could be about almost anything but primarily focus on music, whether they be album reviews, artist recommendations, reviews of the vast collection of venues in NYC, djing tips, production tips, anything related to music!!!
 
 ## Technology
-- HTML
-- CSS
-- Javascript
-- PostgresQL
-- Node.js
-- Express
-- React
+- Next.js 15 (App Router) and React 19
+- TypeScript
+- Prisma with PostgreSQL
+- NextAuth (username and password, hashed with bcrypt)
+- Tailwind CSS 4
+- Hosted on Vercel
 
-### Instructions
-1. Download zip file. 
-2. In your terminal, run "npm install"
-3. In your terminal, run "npm start" to run the backend server.
-    - You will need to create a .env file in the main directory.
+This is version 2. The original was an Express and React 15 app on Heroku; [REVAMP.md](./REVAMP.md) covers how it was migrated.
+
+### Run it locally
+1. `npm install`
+2. Set two environment variables: `DATABASE_URL` (a PostgreSQL connection string) and `NEXTAUTH_SECRET` (any long random string).
+3. `npm run db:push` to create the tables, then `npm run db:seed` to load the sample artists, posts and events, including the demo account.
+4. `npm run dev`, then open http://localhost:3000.
+
+## The original plan
+The sections below are the original project plan, kept as written.
 
 ### User Story
 On the main website, users will be able to view the website's blog content, events being thrown by the entire collektive, and links to artist profiles. On the second level within each artist profile, users will be able to view the artist's individual contributions to the larger blog, their own personal gigs that are unaffiliated/unrelated to the collektive, a short bio, and original tracks and mixes that the artist has chosen to share. Contact info will also be allowed here.
