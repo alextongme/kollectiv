@@ -6,17 +6,23 @@ import { useState } from "react";
 export default function NewPostPage() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSaving(true);
     const form = Object.fromEntries(new FormData(e.currentTarget));
 
-    await fetch("/api/blog", {
+    const res = await fetch("/api/blog", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
     });
+    if (!res.ok) {
+      setError(await errorFrom(res));
+      setSaving(false);
+      return;
+    }
 
     router.push("/account/posts");
   }
@@ -33,6 +39,11 @@ export default function NewPostPage() {
         className="w-full resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
       />
       <Input name="imageUrl" placeholder="Image URL" />
+      {error && (
+        <p role="alert" className="text-[13px] leading-snug text-[var(--color-text-muted)]">
+          {error}
+        </p>
+      )}
       <button
         type="submit"
         disabled={saving}
@@ -42,6 +53,12 @@ export default function NewPostPage() {
       </button>
     </form>
   );
+}
+
+// The reason the server gave for refusing a save, in words to show the visitor.
+async function errorFrom(res: Response) {
+  const body = await res.json().catch(() => null);
+  return body?.error ? `Not saved: ${body.error}.` : "Not saved. Please try again.";
 }
 
 function Input({ name, placeholder }: { name: string; placeholder: string }) {

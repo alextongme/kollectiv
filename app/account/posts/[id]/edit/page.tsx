@@ -20,11 +20,14 @@ export default function EditPostPage({
   const router = useRouter();
   const [post, setPost] = useState<Post | null>(null);
   const [saving, setSaving] = useState(false);
+  const [missing, setMissing] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(`/api/blog/${id}`)
-      .then((r) => r.json())
-      .then(setPost);
+    fetch(`/api/blog/${id}`).then(async (r) => {
+      if (r.ok) setPost(await r.json());
+      else setMissing(true);
+    });
   }, [id]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -32,11 +35,17 @@ export default function EditPostPage({
     if (!post) return;
     setSaving(true);
 
-    await fetch(`/api/blog/${id}`, {
+    const res = await fetch(`/api/blog/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(post),
     });
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      setError(body?.error ? `Not saved: ${body.error}.` : "Not saved. Please try again.");
+      setSaving(false);
+      return;
+    }
 
     router.push("/account/posts");
   }
@@ -44,7 +53,7 @@ export default function EditPostPage({
   if (!post) {
     return (
       <div className="flex h-full items-center justify-center p-8">
-        <p className="text-[var(--color-text-muted)]">Loading...</p>
+        <p className="text-[var(--color-text-muted)]">{missing ? "Post not found." : "Loading..."}</p>
       </div>
     );
   }
@@ -74,6 +83,11 @@ export default function EditPostPage({
       </div>
 
       <Field label="Image URL" value={post.imageUrl || ""} onChange={(v) => setPost({ ...post, imageUrl: v })} />
+      {error && (
+        <p role="alert" className="text-[13px] leading-snug text-[var(--color-text-muted)]">
+          {error}
+        </p>
+      )}
 
       <button
         type="submit"

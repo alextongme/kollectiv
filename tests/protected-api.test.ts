@@ -21,7 +21,9 @@ before(async () => {
 
 const json = (method: string, body: unknown) =>
   new Request("http://localhost/api", { method, body: JSON.stringify(body) });
+const raw = (method: string, body: string) => new Request("http://localhost/api", { method, body });
 const withId = (id: string) => ({ params: Promise.resolve({ id }) });
+const goodPost = { title: "T", subtitle: "S", content: "C", imageUrl: "/a.jpg" };
 
 beforeEach(() => {
   reset();
@@ -97,7 +99,10 @@ describe("signed in as artist 7 in sandbox s1", () => {
     returns("blogPost.findUnique", { artistId: 7, sandbox: "s1" });
     returns("blogPost.update", { id: 5 });
 
-    const res = await blogPost.PUT(json("PUT", { title: "New", artistId: 99, id: 1 }), withId("5"));
+    const res = await blogPost.PUT(
+      json("PUT", { title: "New", content: "Body", artistId: 99, id: 1 }),
+      withId("5")
+    );
 
     assert.equal(res.status, 200);
     const update = calls.find((call) => call.method === "update")!;
@@ -155,6 +160,101 @@ describe("signed in as artist 7 in sandbox s1", () => {
       assert.deepEqual(calls.map((call) => call.method), ["findUnique"]);
     });
   }
+
+  for (const id of ["abc", "0", "-1", "1.5", "99999999999"]) {
+    test(`PUT and DELETE /api/blog/${JSON.stringify(id)} answer 404 without asking the database`, async () => {
+      const put = await blogPost.PUT(json("PUT", goodPost), withId(id));
+      const del = await blogPost.DELETE(json("DELETE", {}), withId(id));
+
+      assert.equal(put.status, 404);
+      assert.equal(del.status, 404);
+      assert.equal(calls.length, 0);
+    });
+  }
+
+  const badPosts: Record<string, Request> = {
+    "a body that is not JSON": raw("POST", "{not json"),
+    "an empty body": raw("POST", ""),
+    "a list instead of an object": json("POST", [goodPost]),
+    "a body of null": json("POST", null),
+    "a title that is a number": json("POST", { ...goodPost, title: 42 }),
+    "a title that is an object": json("POST", { ...goodPost, title: { set: "x" } }),
+    "no title": json("POST", { content: "C" }),
+    "a blank title": json("POST", { ...goodPost, title: "   " }),
+    "no content": json("POST", { title: "T" }),
+    "a title over 200 characters": json("POST", { ...goodPost, title: "x".repeat(201) }),
+    "content over 20,000 characters": json("POST", { ...goodPost, content: "x".repeat(20001) }),
+    "an image address that is not a path or a web address": json("POST", {
+      ...goodPost,
+      imageUrl: "javascript:alert(1)",
+    }),
+  };
+
+  for (const [what, request] of Object.entries(badPosts)) {
+    test(`POST /api/blog answers 400 for ${what} and writes nothing`, async () => {
+      const res = await blog.POST(request);
+
+      assert.equal(res.status, 400);
+      assert.equal(typeof (await res.json()).error, "string");
+      assert.equal(calls.length, 0);
+    });
+  }
+
+  test("POST /api/blog accepts a post with only a title and content", async () => {
+    returns("blogPost.create", { id: 1 });
+
+    const res = await blog.POST(json("POST", { title: "T", content: "C" }));
+
+    assert.equal(res.status, 201);
+  });
+
+  test("PUT /api/blog/:id answers 400 for a bad body and leaves the post alone", async () => {
+    returns("blogPost.findUnique", { artistId: 7, sandbox: "s1" });
+
+    const blank = await blogPost.PUT(json("PUT", { ...goodPost, title: "" }), withId("5"));
+    const notJson = await blogPost.PUT(raw("PUT", "{not json"), withId("5"));
+
+    assert.equal(blank.status, 400);
+    assert.equal(notJson.status, 400);
+    assert.ok(!calls.some((call) => call.method === "update"));
+  });
+
+  const badProfiles: Record<string, Request> = {
+    "a body that is not JSON": raw("PUT", "{not json"),
+    "a list instead of an object": json("PUT", []),
+    "a bio that is a number": json("PUT", { bio: 42 }),
+    "a bio over 2,000 characters": json("PUT", { bio: "x".repeat(2001) }),
+    "an email with no @": json("PUT", { email: "not-an-email" }),
+    "an image address that is not a path or a web address": json("PUT", { imageUrl: "nope" }),
+  };
+
+  for (const [what, request] of Object.entries(badProfiles)) {
+    test(`PUT /api/account answers 400 for ${what} and writes nothing`, async () => {
+      const res = await account.PUT(request);
+
+      assert.equal(res.status, 400);
+      assert.equal(typeof (await res.json()).error, "string");
+      assert.equal(calls.length, 0);
+    });
+  }
+
+  test("PUT /api/account stores an emptied email as no email", async () => {
+    returns("artist.update", { id: 7 });
+
+    const res = await account.PUT(json("PUT", { email: "  " }));
+
+    assert.equal(res.status, 200);
+    assert.equal(calls[0].args.data.email, null);
+  });
+
+  test("PUT /api/account answers 409 when the email belongs to someone else", async () => {
+    returns("artist.update", Object.assign(new Error("Unique constraint failed"), { code: "P2002" }));
+
+    const res = await account.PUT(json("PUT", { email: "taken@example.com" }));
+
+    assert.equal(res.status, 409);
+    assert.deepEqual(await res.json(), { error: "That email is already in use" });
+  });
 
   test("GET /api/account reads the signed-in artist without the password hash", async () => {
     returns("artist.findUnique", { id: 7, username: "nightowl" });

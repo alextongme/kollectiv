@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { viewerOf, visiblePosts } from "@/lib/sandbox";
+import { parseId } from "@/lib/validate";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -13,10 +14,12 @@ export default async function BlogPostPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const id = parseId((await params).id);
+  if (id === null) notFound();
+
   const viewer = viewerOf(await getServerSession(authOptions));
   const post = await prisma.blogPost.findFirst({
-    where: { id: Number(id), ...visiblePosts(viewer) },
+    where: { id, ...visiblePosts(viewer) },
     include: { artist: { select: { username: true } } },
   });
 

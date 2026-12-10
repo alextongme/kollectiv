@@ -3,15 +3,20 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { viewerOf, visiblePosts, type Viewer } from "@/lib/sandbox";
+import { checkText, parseId, postRules, readBody } from "@/lib/validate";
 
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
+  const id = parseId((await params).id);
+  if (id === null) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   const viewer = viewerOf(await getServerSession(authOptions));
   const post = await prisma.blogPost.findFirst({
-    where: { id: Number(id), ...visiblePosts(viewer) },
+    where: { id, ...visiblePosts(viewer) },
     include: { artist: { select: { username: true, imageUrl: true } } },
   });
 
@@ -47,20 +52,24 @@ export async function PUT(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { id } = await params;
-  const refusal = await refuseUnlessOwner(Number(id), viewer);
+  const id = parseId((await params).id);
+  if (id === null) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  const refusal = await refuseUnlessOwner(id, viewer);
   if (refusal) return refusal;
 
-  const body = await req.json();
-  const post = await prisma.blogPost.update({
-    where: { id: Number(id) },
-    data: {
-      title: body.title,
-      subtitle: body.subtitle,
-      content: body.content,
-      imageUrl: body.imageUrl,
-    },
-  });
+  const body = await readBody(req);
+  if (!body) {
+    return NextResponse.json({ error: "Send the post as a JSON object" }, { status: 400 });
+  }
+  const checked = checkText(body, postRules);
+  if ("error" in checked) {
+    return NextResponse.json({ error: checked.error }, { status: 400 });
+  }
+
+  const post = await prisma.blogPost.update({ where: { id }, data: checked.data });
 
   return NextResponse.json(post);
 }
@@ -74,10 +83,14 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { id } = await params;
-  const refusal = await refuseUnlessOwner(Number(id), viewer);
+  const id = parseId((await params).id);
+  if (id === null) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  const refusal = await refuseUnlessOwner(id, viewer);
   if (refusal) return refusal;
 
-  await prisma.blogPost.delete({ where: { id: Number(id) } });
+  await prisma.blogPost.delete({ where: { id } });
   return NextResponse.json({ ok: true });
 }
