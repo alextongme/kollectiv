@@ -1,6 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/lib/auth";
+import { viewerOf, visiblePosts } from "@/lib/sandbox";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +14,9 @@ export default async function BlogPostPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const post = await prisma.blogPost.findUnique({
-    where: { id: Number(id) },
+  const viewer = viewerOf(await getServerSession(authOptions));
+  const post = await prisma.blogPost.findFirst({
+    where: { id: Number(id), ...visiblePosts(viewer) },
     include: { artist: { select: { username: true } } },
   });
 

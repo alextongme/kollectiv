@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 // Replace NextAuth's session lookup, which only works inside a running Next.js
 // request, with one the tests control. The routes are loaded after the mock.
-let currentSession: { user: { artistId: number } } | null = null;
+let currentSession: { user: { artistId: number; sandbox?: string } } | null = null;
 mock.module("next-auth", {
   namedExports: { getServerSession: async () => currentSession },
 });
@@ -48,9 +48,31 @@ describe("without a session", () => {
   }
 });
 
-describe("signed in as artist 7", () => {
+describe("with a session from before sandboxes (no sandbox in the token)", () => {
   beforeEach(() => {
     currentSession = { user: { artistId: 7 } };
+  });
+
+  const writes: Record<string, () => Promise<Response>> = {
+    "POST /api/blog": () => blog.POST(json("POST", { title: "x" })),
+    "PUT /api/blog/:id": () => blogPost.PUT(json("PUT", { title: "x" }), withId("1")),
+    "DELETE /api/blog/:id": () => blogPost.DELETE(json("DELETE", {}), withId("1")),
+    "PUT /api/account": () => account.PUT(json("PUT", { bio: "x" })),
+  };
+
+  for (const [route, attempt] of Object.entries(writes)) {
+    test(`${route} answers 401, so nothing is written among the seed rows`, async () => {
+      const res = await attempt();
+
+      assert.equal(res.status, 401);
+      assert.equal(calls.length, 0);
+    });
+  }
+});
+
+describe("signed in as artist 7 in sandbox s1", () => {
+  beforeEach(() => {
+    currentSession = { user: { artistId: 7, sandbox: "s1" } };
   });
 
   test("POST /api/blog sets the author from the session, not from the request body", async () => {
@@ -67,11 +89,12 @@ describe("signed in as artist 7", () => {
       content: "C",
       imageUrl: "/a.jpg",
       artistId: 7,
+      sandbox: "s1",
     });
   });
 
   test("PUT /api/blog/:id changes only the content fields of the artist's own post", async () => {
-    returns("blogPost.findUnique", { artistId: 7 });
+    returns("blogPost.findUnique", { artistId: 7, sandbox: "s1" });
     returns("blogPost.update", { id: 5 });
 
     const res = await blogPost.PUT(json("PUT", { title: "New", artistId: 99, id: 1 }), withId("5"));
@@ -88,7 +111,7 @@ describe("signed in as artist 7", () => {
   });
 
   test("DELETE /api/blog/:id deletes the artist's own post", async () => {
-    returns("blogPost.findUnique", { artistId: 7 });
+    returns("blogPost.findUnique", { artistId: 7, sandbox: "s1" });
 
     const res = await blogPost.DELETE(json("DELETE", {}), withId("5"));
 
@@ -107,12 +130,21 @@ describe("signed in as artist 7", () => {
 
   for (const [route, attempt] of Object.entries(onAPost)) {
     test(`${route} answers 403 for another artist's post and leaves it alone`, async () => {
-      returns("blogPost.findUnique", { artistId: 8 });
+      returns("blogPost.findUnique", { artistId: 8, sandbox: "s1" });
 
       const res = await attempt();
 
       assert.equal(res.status, 403);
       assert.deepEqual(await res.json(), { error: "Forbidden" });
+      assert.deepEqual(calls.map((call) => call.method), ["findUnique"]);
+    });
+
+    test(`${route} answers 403 for a seed post and leaves it alone`, async () => {
+      returns("blogPost.findUnique", { artistId: 7, sandbox: null });
+
+      const res = await attempt();
+
+      assert.equal(res.status, 403);
       assert.deepEqual(calls.map((call) => call.method), ["findUnique"]);
     });
 
@@ -150,7 +182,7 @@ describe("signed in as artist 7", () => {
       json("PUT", { bio: "New bio", id: 99, username: "someone-else", password: "changed" })
     );
 
-    assert.deepEqual(calls[0].args.where, { id: 7 });
+    assert.deepEqual(calls[0].args.where, { id: 7, sandbox: "s1" });
     assert.deepEqual(Object.keys(calls[0].args.data).sort(), [
       "bio",
       "email",

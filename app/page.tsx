@@ -1,11 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
+import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/lib/auth";
+import { viewerOf, visiblePosts } from "@/lib/sandbox";
 
 export const dynamic = "force-dynamic";
 
 export default async function BlogPage() {
+  const viewer = viewerOf(await getServerSession(authOptions));
   const posts = await prisma.blogPost.findMany({
+    where: visiblePosts(viewer),
     include: { artist: { select: { username: true } } },
     orderBy: { createdAt: "desc" },
   });

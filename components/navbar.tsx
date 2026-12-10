@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { useState, useEffect, useRef } from "react";
 import { useTheme } from "./theme-provider";
 
 export function Navbar() {
   const { data: session } = useSession();
+  const router = useRouter();
   const { theme, toggle } = useTheme();
   const [showLogin, setShowLogin] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
@@ -55,6 +57,8 @@ export function Navbar() {
       password,
       redirect: false,
     });
+    // Server-rendered pages now show this visitor's own copies.
+    router.refresh();
     setLoading(false);
     setShowLogin(false);
     setUsername("");
@@ -322,7 +326,7 @@ export function Navbar() {
                     setPassword("demo123");
                     setTimeout(() => {
                       signIn("credentials", { username: "demo", password: "demo123", redirect: false })
-                        .then(() => { setShowLogin(false); setUsername(""); setPassword(""); });
+                        .then(() => { router.refresh(); setShowLogin(false); setUsername(""); setPassword(""); });
                     }, 0);
                   }}
                   className="rounded-full border border-[var(--color-border)] py-3 font-[var(--font-heading)] text-sm font-bold uppercase tracking-wide text-[var(--color-text-muted)] transition-all hover:border-[var(--color-accent)] hover:text-white"

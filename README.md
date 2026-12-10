@@ -4,7 +4,7 @@
 
 **Live demo: https://kollectiv-iota.vercel.app/**
 
-Click **Login**, then **Try Demo**, to sign in as the demo artist and write, edit or delete posts. The demo runs on free hosting and is shared, so posts others leave may show up.
+Click **Login**, then **Try Demo**, to sign in as the demo artist and write, edit or delete posts. Each visitor gets a private copy of the demo account: what you write, edit or delete is seen only by you, and it is cleared after 24 hours. Everyone else sees the original sample data.
 
 ![The kollectiv home page: the latest blog post as a full-width hero under the site navigation](./media/screenshot.jpg)
 

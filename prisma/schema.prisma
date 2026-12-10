@@ -17,6 +17,8 @@ model Artist {
   bio       String?
   email     String?  @unique
   createdAt DateTime @default(now()) @map("date_created")
+  // NULL on seed rows. A demo visitor's private copy carries their sandbox id.
+  sandbox   String?
 
   blogPosts BlogPost[]
   events    Event[]
@@ -32,6 +34,7 @@ model BlogPost {
   imageUrl  String?  @map("image_url")
   artistId  Int?     @map("artist_id")
   createdAt DateTime @default(now()) @map("date_created")
+  sandbox   String?
 
   artist Artist? @relation(fields: [artistId], references: [id], onDelete: Cascade)
 

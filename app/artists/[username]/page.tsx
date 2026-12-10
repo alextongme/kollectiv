@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/lib/auth";
+import { viewerOf, visibleArtists } from "@/lib/sandbox";
 import { isPast, orderEvents } from "@/lib/events";
 import { EventMeta } from "@/components/event-meta";
 
@@ -13,8 +16,9 @@ export default async function ArtistPage({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
-  const artist = await prisma.artist.findUnique({
-    where: { username },
+  const viewer = viewerOf(await getServerSession(authOptions));
+  const artist = await prisma.artist.findFirst({
+    where: { username, ...visibleArtists(viewer) },
     select: {
       username: true,
       firstName: true,
