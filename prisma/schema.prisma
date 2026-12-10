@@ -39,12 +39,14 @@ model BlogPost {
 }
 
 model Event {
-  id          Int      @id @default(autoincrement()) @map("event_id")
+  id          Int       @id @default(autoincrement()) @map("event_id")
   title       String?
   description String?
-  imageUrl    String?  @map("image_url")
-  artistId    Int?     @map("artist_id")
-  createdAt   DateTime @default(now()) @map("date_created")
+  imageUrl    String?   @map("image_url")
+  date        DateTime? @map("event_date")
+  venue       String?
+  artistId    Int?      @map("artist_id")
+  createdAt   DateTime  @default(now()) @map("date_created")
 
   artist Artist? @relation(fields: [artistId], references: [id], onDelete: Cascade)
 
