@@ -36,7 +36,7 @@ export function Footer() {
               NYC &bull; By Alex Tong
             </span>
             <a
-              href="https://alextong.me/"
+              href="https://alextong.me/?utm_source=github&utm_medium=bio&utm_campaign=evergreen&utm_content=footer"
               target="_blank"
               rel="noopener noreferrer"
               className="block h-6 w-6 overflow-hidden rounded-full transition-opacity hover:opacity-80"
