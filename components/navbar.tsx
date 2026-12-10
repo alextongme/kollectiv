@@ -1,34 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { useState, useEffect, useRef } from "react";
-import { useTheme } from "./theme-provider";
+import { btnPrimary, btnSecondary, field, label } from "@/lib/ui";
+
+const navLinks = [
+  { href: "/", label: "Blog" },
+  { href: "/about", label: "About" },
+  { href: "/artists", label: "Artists" },
+  { href: "/events", label: "Events" },
+  { href: "/radio", label: "Radio" },
+  { href: "/contact", label: "Contact" },
+];
+
+const iconLink = "flex h-9 w-9 items-center justify-center text-muted transition-colors hocus:text-paper";
 
 export function Navbar() {
   const { data: session } = useSession();
   const router = useRouter();
-  const { theme, toggle } = useTheme();
-  const [showLogin, setShowLogin] = useState(false);
+  const pathname = usePathname();
   const [showPlayer, setShowPlayer] = useState(false);
   const [playerMounted, setPlayerMounted] = useState(false);
   const playerRef = useRef<HTMLDivElement>(null);
+  const loginRef = useRef<HTMLDialogElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const isCurrent = (href: string) =>
+    href === "/" ? pathname === "/" || pathname.startsWith("/blog") : pathname.startsWith(href);
 
   useEffect(() => {
     document.body.classList.toggle("mobile-menu-open", mobileOpen);
-    return () => document.body.classList.remove("mobile-menu-open");
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("mobile-menu-open");
+    };
   }, [mobileOpen]);
 
   useEffect(() => {
@@ -49,156 +62,150 @@ export function Navbar() {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [showPlayer]);
 
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
+  // A native modal dialog moves focus in, keeps it there, closes on Escape
+  // and hands focus back to the button that opened it.
+  function openLogin() {
+    setMobileOpen(false);
+    loginRef.current?.showModal();
+  }
+
+  function closeLogin() {
+    loginRef.current?.close();
+  }
+
+  async function finishLogin(user: string, pass: string) {
     setLoading(true);
-    await signIn("credentials", {
-      username,
-      password,
-      redirect: false,
-    });
+    await signIn("credentials", { username: user, password: pass, redirect: false });
     // Server-rendered pages now show this visitor's own copies.
     router.refresh();
     setLoading(false);
-    setShowLogin(false);
-    setUsername("");
-    setPassword("");
+    closeLogin();
   }
 
-  const navLinks = [
-    { href: "/", label: "Blog" },
-    { href: "/about", label: "About" },
-    { href: "/artists", label: "Artists" },
-    { href: "/events", label: "Events" },
-    { href: "/radio", label: "Radio" },
-    { href: "/contact", label: "Contact" },
-  ];
+  function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    finishLogin(username, password);
+  }
+
+  const togglePlayer = (
+    <button
+      data-player-toggle
+      onClick={() => {
+        setShowPlayer((v) => !v);
+        setMobileOpen(false);
+      }}
+      aria-expanded={showPlayer}
+      aria-controls="soundcloud-player"
+      className={`${iconLink} ${showPlayer ? "!text-accent" : ""}`}
+      aria-label="SoundCloud player"
+    >
+      <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+    </button>
+  );
+
+  const socials = (
+    <>
+      <a href="https://github.com/alextongme" target="_blank" rel="noopener noreferrer" className={iconLink} aria-label="GitHub">
+        <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      </a>
+      <a href="https://open.spotify.com/artist/4lBI0UKOxwdfOk4iORLmBP" target="_blank" rel="noopener noreferrer" className={iconLink} aria-label="Spotify">
+        <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+      </a>
+      {togglePlayer}
+    </>
+  );
 
   return (
     <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled || mobileOpen
-            ? "bg-[var(--color-surface)]/95 backdrop-blur-lg border-b border-[var(--color-border)]"
-            : "bg-transparent"
-        }`}
-      >
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-line bg-ink">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 sm:px-8">
-          {/* Logo */}
-          <Link href="/" className="group relative z-10" onClick={() => setMobileOpen(false)}>
-            <span className="block font-[var(--font-heading)] text-xl font-bold uppercase tracking-wider text-white transition-colors group-hover:text-[var(--color-accent)]">
-              THE KOLLECTIVE
-            </span>
+          <Link
+            href="/"
+            onClick={() => setMobileOpen(false)}
+            className="font-wide relative z-10 text-[17px] font-black uppercase leading-none text-paper"
+          >
+            THE KOLLECTIVE
           </Link>
 
           {/* Desktop nav */}
-          <div className="hidden items-center gap-1 lg:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="px-3 py-2 font-[var(--font-heading)] text-[13px] font-medium uppercase tracking-wide text-[var(--color-text-muted)] transition-colors hover:text-white"
-              >
-                {link.label}
-              </Link>
-            ))}
+          <div className="hidden items-center lg:flex">
+            {navLinks.map((link) => {
+              const current = isCurrent(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={current ? "page" : undefined}
+                  className={`font-wide relative px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition-colors hocus:text-paper ${
+                    current ? "text-paper" : "text-muted"
+                  }`}
+                >
+                  {link.label}
+                  {current && <span className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-accent" aria-hidden="true" />}
+                </Link>
+              );
+            })}
 
             {session && (
               <Link
                 href="/account"
-                className="ml-2 rounded-full bg-[var(--color-accent)] px-4 py-1.5 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80"
+                aria-current={pathname.startsWith("/account") ? "page" : undefined}
+                className="font-wide relative px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-paper transition-colors hocus:text-accent"
               >
                 Account
+                {pathname.startsWith("/account") && <span className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-accent" aria-hidden="true" />}
               </Link>
             )}
 
-            <span className="mx-3 h-4 w-px bg-[var(--color-border)]" />
-
-            {/* Socials */}
-            <div className="flex items-center gap-2.5">
-              <a
-                href="https://github.com/alextongme"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--color-text-faint)] transition-colors hover:text-white"
-                aria-label="GitHub"
-              >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-              </a>
-              <a
-                href="https://open.spotify.com/artist/4lBI0UKOxwdfOk4iORLmBP"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--color-text-faint)] transition-colors hover:text-white"
-                aria-label="Spotify"
-              >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-              </a>
-              <button
-                data-player-toggle
-                onClick={() => setShowPlayer((v) => !v)}
-                className={`transition-colors ${showPlayer ? "text-[var(--color-accent)]" : "text-[var(--color-text-faint)] hover:text-white"}`}
-                aria-label="SoundCloud"
-              >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-              </button>
-            </div>
-
-            <span className="mx-3 h-4 w-px bg-[var(--color-border)]" />
+            <span className="mx-3 h-4 w-px bg-line" aria-hidden="true" />
+            <div className="flex items-center">{socials}</div>
+            <span className="mx-3 h-4 w-px bg-line" aria-hidden="true" />
 
             <button
-              onClick={toggle}
-              className="p-1.5 text-[var(--color-text-faint)] transition-colors hover:text-white"
-              aria-label="Toggle theme"
+              onClick={() => (session ? signOut() : openLogin())}
+              className="font-wide px-2 py-2 text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hocus:text-paper"
             >
-              {theme === "dark" ? (
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-              ) : (
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-              )}
-            </button>
-
-            <button
-              onClick={() => session ? signOut() : setShowLogin(true)}
-              className="font-[var(--font-heading)] text-[12px] font-medium uppercase tracking-wide text-[var(--color-text-faint)] transition-colors hover:text-white"
-            >
-              {session ? "Logout" : "Login"}
+              {session ? "Log out" : "Log in"}
             </button>
           </div>
 
-          {/* Mobile hamburger */}
+          {/* Mobile menu button */}
           <button
             onClick={() => setMobileOpen((v) => !v)}
-            className="relative z-10 flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            className="relative z-10 -mr-2 flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
             aria-label="Menu"
           >
-            <span className={`block h-[2px] w-6 bg-[var(--color-text)] transition-all duration-300 ${mobileOpen ? "translate-y-[4px] rotate-45" : ""}`} />
-            <span className={`block h-[2px] w-6 bg-[var(--color-text)] transition-all duration-300 ${mobileOpen ? "-translate-y-[2px] -rotate-45" : ""}`} />
+            <span className={`block h-[2px] w-6 bg-paper transition-transform ${mobileOpen ? "translate-y-[4px] rotate-45" : ""}`} />
+            <span className={`block h-[2px] w-6 bg-paper transition-transform ${mobileOpen ? "-translate-y-[4px] -rotate-45" : ""}`} />
           </button>
         </div>
 
-        {/* SoundCloud player dropdown: stays mounted once opened so minimizing keeps the music playing */}
+        {/* SoundCloud player: stays mounted once opened so minimizing keeps the music playing */}
         {playerMounted && (
           <div
+            id="soundcloud-player"
             ref={playerRef}
-            className={`border-t border-[var(--color-border)] bg-[var(--color-surface)] ${showPlayer ? "" : "hidden"}`}
+            className={`border-t border-line bg-ink ${showPlayer ? "" : "hidden"}`}
           >
             <div className="mx-auto flex max-w-[1400px] items-start gap-2 px-5 py-3 sm:px-8">
               <iframe
+                title="SoundCloud player"
                 width="100%"
                 height="166"
                 scrolling="no"
                 frameBorder="no"
                 allow="autoplay"
-                src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/suimamusic&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;visual=false&amp;color=%23CDFF50"
-                className="block min-w-0 flex-1 rounded"
+                src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/suimamusic&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;visual=false&amp;color=%23FF3EA5"
+                className="block min-w-0 flex-1 rounded-sm"
               />
               <button
                 onClick={() => setShowPlayer(false)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center text-[var(--color-text-faint)] transition-colors hover:text-white"
+                className={`${iconLink} h-10 w-10 shrink-0`}
                 aria-label="Minimize player"
               >
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M18 15l-6-6-6 6"/></svg>
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
               </button>
             </div>
           </div>
@@ -209,135 +216,118 @@ export function Navbar() {
 
       {/* Mobile fullscreen menu */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[var(--color-surface)] lg:hidden">
+        <div id="mobile-menu" className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-ink lg:hidden">
           <div className="h-16 shrink-0" />
-          <div className="my-auto flex flex-col items-start px-8 py-8">
-            {navLinks.map((link, i) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="animate-slide-right group py-3 font-[var(--font-heading)] text-4xl font-bold uppercase text-white transition-colors hover:text-[var(--color-accent)]"
-                style={{ animationDelay: `${i * 0.05}s` }}
-              >
-                {link.label}
-              </Link>
-            ))}
+          <div className="my-auto flex flex-col items-start px-6 py-8">
+            {navLinks.map((link) => {
+              const current = isCurrent(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  aria-current={current ? "page" : undefined}
+                  className={`font-wide py-2.5 text-4xl font-black uppercase transition-colors hocus:text-accent ${
+                    current ? "text-accent" : "text-paper"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
 
             {session && (
               <Link
                 href="/account"
                 onClick={() => setMobileOpen(false)}
-                className="animate-slide-right mt-6 rounded-full bg-[var(--color-accent)] px-6 py-2.5 font-[var(--font-heading)] text-sm font-bold uppercase text-[var(--color-surface)]"
-                style={{ animationDelay: `${navLinks.length * 0.05}s` }}
+                className="font-wide py-2.5 text-4xl font-black uppercase text-paper transition-colors hocus:text-accent"
               >
                 Account
               </Link>
             )}
 
-            <div className="animate-fade-in -ml-2.5 mt-10 flex items-center" style={{ animationDelay: "0.4s" }}>
-              <a href="https://github.com/alextongme" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center text-[var(--color-text-muted)] hover:text-white" aria-label="GitHub">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-              </a>
-              <a href="https://open.spotify.com/artist/4lBI0UKOxwdfOk4iORLmBP" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center text-[var(--color-text-muted)] hover:text-white" aria-label="Spotify">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-              </a>
-              <button
-                data-player-toggle
-                onClick={() => { setShowPlayer((v) => !v); setMobileOpen(false); }}
-                className="flex h-10 w-10 items-center justify-center text-[var(--color-text-muted)] hover:text-white"
-                aria-label="SoundCloud"
-              >
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-              </button>
-            </div>
+            <div className="-ml-2 mt-10 flex items-center">{socials}</div>
 
-            <div className="animate-fade-in mt-4 flex items-center gap-4" style={{ animationDelay: "0.5s" }}>
-              <button
-                onClick={toggle}
-                className="py-2.5 font-[var(--font-heading)] text-[13px] uppercase tracking-wide text-[var(--color-text-muted)] hover:text-white"
-              >
-                {theme === "dark" ? "Light Mode" : "Dark Mode"}
-              </button>
-              <span className="text-[var(--color-border)]">|</span>
-              <button
-                onClick={() => { session ? signOut() : setShowLogin(true); setMobileOpen(false); }}
-                className="py-2.5 font-[var(--font-heading)] text-[13px] uppercase tracking-wide text-[var(--color-text-muted)] hover:text-white"
-              >
-                {session ? "Logout" : "Login"}
-              </button>
-            </div>
+            <button
+              onClick={() => {
+                setMobileOpen(false);
+                if (session) signOut();
+                else openLogin();
+              }}
+              className="font-wide mt-4 py-2.5 text-[12px] font-bold uppercase tracking-wider text-muted hocus:text-paper"
+            >
+              {session ? "Log out" : "Log in"}
+            </button>
           </div>
         </div>
       )}
 
-      {/* Login overlay */}
-      {showLogin && (
-        <div className="fixed inset-0 z-[100] overflow-y-auto">
-          <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-md"
-            onClick={() => setShowLogin(false)}
-          />
-          <div className="pointer-events-none relative flex min-h-full items-center justify-center px-5 py-6">
-            <div className="pointer-events-auto relative w-full max-w-sm rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-6 shadow-2xl sm:p-10">
-              <button
-                onClick={() => setShowLogin(false)}
-                className="absolute right-1.5 top-1.5 flex h-10 w-10 items-center justify-center text-[var(--color-text-faint)] transition-colors hover:text-white"
-                aria-label="Close"
-              >
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path d="M6 18L18 6M6 6l12 12"/></svg>
-              </button>
-              <h2 className="mb-8 font-[var(--font-heading)] text-lg font-bold uppercase tracking-wide text-white">
-                Sign In
-              </h2>
-              <form onSubmit={handleLogin} className="flex flex-col gap-5">
-                <input
-                  type="text"
-                  placeholder="Username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white placeholder-[var(--color-text-faint)] outline-none transition-colors focus:border-[var(--color-accent)]"
-                />
-                <input
-                  type="password"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white placeholder-[var(--color-text-faint)] outline-none transition-colors focus:border-[var(--color-accent)]"
-                />
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="mt-2 rounded-full bg-[var(--color-accent)] py-3 font-[var(--font-heading)] text-sm font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80 disabled:opacity-50"
-                >
-                  {loading ? "..." : "Enter"}
-                </button>
-
-                <div className="relative flex items-center gap-3 pt-2">
-                  <div className="h-px flex-1 bg-[var(--color-border)]" />
-                  <span className="text-[12px] text-[var(--color-text-faint)]">or</span>
-                  <div className="h-px flex-1 bg-[var(--color-border)]" />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUsername("demo");
-                    setPassword("demo123");
-                    setTimeout(() => {
-                      signIn("credentials", { username: "demo", password: "demo123", redirect: false })
-                        .then(() => { router.refresh(); setShowLogin(false); setUsername(""); setPassword(""); });
-                    }, 0);
-                  }}
-                  className="rounded-full border border-[var(--color-border)] py-3 font-[var(--font-heading)] text-sm font-bold uppercase tracking-wide text-[var(--color-text-muted)] transition-all hover:border-[var(--color-accent)] hover:text-white"
-                >
-                  Try Demo
-                </button>
-              </form>
+      {/* Login: the one thing on the site that floats, so the one with a shadow */}
+      <dialog
+        ref={loginRef}
+        aria-labelledby="login-title"
+        onClick={(e) => e.target === e.currentTarget && closeLogin()}
+        onClose={() => {
+          setUsername("");
+          setPassword("");
+        }}
+        className="login m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-sm border border-line bg-raised p-0 text-paper shadow-float"
+      >
+        <div className="relative p-6 sm:p-8">
+          <h2 id="login-title" className="font-wide mb-6 text-xl font-black uppercase">
+            Log in
+          </h2>
+          <form onSubmit={handleLogin} className="flex flex-col gap-4">
+            <div>
+              <label htmlFor="login-username" className={label}>Username</label>
+              <input
+                id="login-username"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className={field}
+              />
             </div>
-          </div>
+            <div>
+              <label htmlFor="login-password" className={label}>Password</label>
+              <input
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={field}
+              />
+            </div>
+            <button type="submit" disabled={loading} className={`${btnPrimary} mt-2`}>
+              {loading ? "Logging in…" : "Log in"}
+            </button>
+
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <div className="h-px flex-1 bg-line" />
+              <span className="text-[12px] text-faint">or</span>
+              <div className="h-px flex-1 bg-line" />
+            </div>
+
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => finishLogin("demo", "demo123")}
+              className={btnSecondary}
+            >
+              Try demo
+            </button>
+          </form>
+          {/* Last in the DOM, so opening the dialog focuses Username first */}
+          <button
+            onClick={closeLogin}
+            className={`${iconLink} absolute right-2 top-2 h-10 w-10`}
+            aria-label="Close"
+          >
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
         </div>
-      )}
+      </dialog>
     </>
   );
 }

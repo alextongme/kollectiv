@@ -5,8 +5,11 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { viewerOf, visibleArtists } from "@/lib/sandbox";
+import { realName } from "@/lib/artist";
 import { isPast, orderEvents } from "@/lib/events";
-import { EventMeta } from "@/components/event-meta";
+import { PostCard } from "@/components/post-card";
+import { EventCard } from "@/components/event-card";
+import { SectionTitle } from "@/components/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +29,7 @@ export default async function ArtistPage({
       imageUrl: true,
       bio: true,
       blogPosts: {
-        select: { id: true, title: true, subtitle: true, imageUrl: true },
+        select: { id: true, title: true, subtitle: true, imageUrl: true, createdAt: true },
         orderBy: { createdAt: "desc" },
       },
       events: {
@@ -40,148 +43,80 @@ export default async function ArtistPage({
   const now = new Date();
   const posts = artist.blogPosts;
   const events = orderEvents(artist.events, now);
-  const name = [artist.firstName, artist.lastName].filter(Boolean).join(" ") || artist.username;
+  const name = realName(artist);
 
   return (
     <div className="min-h-[85vh]">
-      {/* Header */}
-      <div className="border-b border-[var(--color-border)]">
-        <div className="mx-auto max-w-[1400px] px-5 pt-10 pb-16 sm:px-8 sm:pt-16 sm:pb-20">
+      <header className="border-b border-line">
+        <div className="mx-auto max-w-[1400px] px-5 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16">
           <Link
             href="/artists"
-            className="inline-flex min-h-10 items-center gap-2 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+            className="font-wide -ml-1 inline-flex min-h-10 items-center gap-2 px-1 text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hocus:text-paper"
           >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
-            All Artists
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+            All artists
           </Link>
 
           <div className="mt-8 flex flex-col gap-8 sm:flex-row sm:items-end">
-            <div className="relative aspect-square w-40 shrink-0 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] sm:w-56">
+            <div className="relative aspect-square w-40 shrink-0 overflow-hidden rounded-sm border border-line bg-raised sm:w-56">
               {artist.imageUrl ? (
                 <Image
                   src={artist.imageUrl}
-                  alt={name}
+                  alt={name || artist.username}
                   fill
                   className="object-cover"
                   sizes="(max-width: 640px) 160px, 224px"
                   priority
                 />
               ) : (
-                <div className="flex h-full items-center justify-center">
-                  <span className="font-[var(--font-heading)] text-6xl font-bold text-[var(--color-text-faint)]">
-                    {artist.username[0]?.toUpperCase()}
+                <div className="flex h-full items-end p-4" aria-hidden="true">
+                  <span className="font-wide text-6xl font-black uppercase leading-none text-line">
+                    {artist.username[0]}
                   </span>
                 </div>
               )}
             </div>
 
             <div className="min-w-0">
-              <span className="inline-block rounded-full bg-[var(--color-accent)] px-3 py-1 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)]">
-                The Crew
-              </span>
-              <h1 className="mt-5 font-[var(--font-heading)] text-4xl font-bold leading-[1.1] text-white [overflow-wrap:anywhere] sm:text-6xl lg:text-7xl">
-                {name}
-              </h1>
-              <p className="mt-3 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                @{artist.username}
+              <p className="font-wide text-[12px] font-bold uppercase tracking-wider text-faint">
+                The crew{name && <> · {name}</>}
               </p>
+              <h1 className="font-wide mt-3 text-5xl font-black uppercase leading-[0.95] text-paper [overflow-wrap:anywhere] sm:text-7xl">
+                {artist.username}
+              </h1>
               {artist.bio && (
-                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--color-text-muted)]">
-                  {artist.bio}
-                </p>
+                <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{artist.bio}</p>
               )}
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24">
-        {/* Posts */}
+      <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8 sm:py-20">
         {posts.length > 0 && (
-          <section>
-            <div className="mb-10 flex items-center justify-between">
-              <h2 className="font-[var(--font-heading)] text-xl font-bold uppercase tracking-wide text-white">
-                Posts
-              </h2>
-              <div className="ml-6 h-px flex-1 bg-[var(--color-border)]" />
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <section aria-labelledby="artist-posts">
+            <SectionTitle id="artist-posts">Posts</SectionTitle>
+            <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (
-                <Link
-                  key={post.id}
-                  href={`/blog/${post.id}`}
-                  className="group overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] transition-all hover:border-[var(--color-accent)]/30"
-                >
-                  {post.imageUrl && (
-                    <div className="relative aspect-[16/10] w-full overflow-hidden">
-                      <Image
-                        src={post.imageUrl}
-                        alt={post.title || "Blog post"}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      />
-                    </div>
-                  )}
-                  <div className="p-5 sm:p-6">
-                    <h3 className="font-[var(--font-heading)] text-lg font-bold leading-tight text-white transition-colors group-hover:text-[var(--color-accent)]">
-                      {post.title}
-                    </h3>
-                    <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-text-muted)]">
-                      {post.subtitle}
-                    </p>
-                  </div>
-                </Link>
+                <PostCard key={post.id} post={post} />
               ))}
             </div>
           </section>
         )}
 
-        {/* Events */}
         {events.length > 0 && (
-          <section className={posts.length > 0 ? "mt-16 sm:mt-24" : undefined}>
-            <div className="mb-10 flex items-center justify-between">
-              <h2 className="font-[var(--font-heading)] text-xl font-bold uppercase tracking-wide text-white">
-                Events
-              </h2>
-              <div className="ml-6 h-px flex-1 bg-[var(--color-border)]" />
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2">
+          <section aria-labelledby="artist-events" className={posts.length > 0 ? "mt-16 sm:mt-24" : undefined}>
+            <SectionTitle id="artist-events">Events</SectionTitle>
+            <div className="grid gap-6 sm:grid-cols-2">
               {events.map((event) => (
-                <div
-                  key={event.id}
-                  className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)]"
-                >
-                  {event.imageUrl && (
-                    <div className="relative aspect-[16/9] w-full overflow-hidden">
-                      <Image
-                        src={event.imageUrl}
-                        alt={event.title || "Event"}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 640px) 100vw, 50vw"
-                      />
-                    </div>
-                  )}
-                  <div className="p-6 sm:p-8">
-                    <EventMeta date={event.date} venue={event.venue} past={isPast(event, now)} />
-                    <h3 className="font-[var(--font-heading)] text-xl font-bold leading-tight text-white sm:text-2xl">
-                      {event.title}
-                    </h3>
-                    <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text-muted)]">
-                      {event.description}
-                    </p>
-                  </div>
-                </div>
+                <EventCard key={event.id} event={event} past={isPast(event, now)} />
               ))}
             </div>
           </section>
         )}
 
         {posts.length === 0 && events.length === 0 && (
-          <p className="font-[var(--font-heading)] text-lg font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-            Nothing here yet.
-          </p>
+          <p className="font-wide text-lg font-bold uppercase text-faint">Nothing here yet.</p>
         )}
       </div>
     </div>

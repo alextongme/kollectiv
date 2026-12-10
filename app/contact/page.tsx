@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { btnPrimary, field, label, textLink } from "@/lib/ui";
 
 export default function ContactPage() {
   // There is no mailbox behind this portfolio demo. Send answers with that,
@@ -10,50 +11,35 @@ export default function ContactPage() {
   return (
     <div className="min-h-[85vh]">
       <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24">
-        <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
-          {/* Left */}
+        <div className="grid gap-14 lg:grid-cols-2 lg:gap-24">
           <div>
-            <span className="inline-block rounded-full bg-[var(--color-accent)] px-3 py-1 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)]">
-              Contact
-            </span>
-            <h1 className="mt-5 font-[var(--font-heading)] text-4xl font-bold text-white sm:text-6xl">
+            <p className="font-wide text-[12px] font-bold uppercase tracking-wider text-faint">Contact</p>
+            <h1 className="font-wide mt-4 text-5xl font-black uppercase leading-[0.95] text-paper sm:text-7xl">
               Let&apos;s work.
             </h1>
-            <p className="mt-6 text-lg leading-[1.8] text-[var(--color-text-muted)] sm:text-xl">
-              If you are a producer,{" "}
-              <span className="text-[var(--color-accent)]">unicorn rider</span>,
-              musician, DJ, blogger, fashionista, party bringer, space traveler,
-              silver surfer, or all of the above and would like to work with us,{" "}
-              <span className="text-white">send us a message</span>.
+            <p className="mt-6 text-lg leading-[1.75] text-muted sm:text-xl">
+              If you are a producer, unicorn rider, musician, DJ, blogger,
+              fashionista, party bringer, space traveler, silver surfer, or all
+              of the above and would like to work with us,{" "}
+              <strong className="font-medium text-paper">send us a message</strong>.
             </p>
 
-            <div className="mt-10 space-y-6">
+            <dl className="mt-10 space-y-6">
               <div>
-                <p className="font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                  Location
-                </p>
-                <p className="mt-1 text-[15px] text-[var(--color-text-muted)]">New York City</p>
+                <dt className="font-wide text-[11px] font-bold uppercase tracking-wider text-faint">Location</dt>
+                <dd className="mt-1 text-[15px] text-muted">New York City</dd>
               </div>
               <div>
-                <p className="font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                  Social
-                </p>
-                <div className="mt-2 flex gap-4">
-                  <a href="https://github.com/alextongme" target="_blank" rel="noopener noreferrer" className="text-[14px] text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]">
-                    GitHub
-                  </a>
-                  <a href="https://open.spotify.com/artist/4lBI0UKOxwdfOk4iORLmBP" target="_blank" rel="noopener noreferrer" className="text-[14px] text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]">
-                    Spotify
-                  </a>
-                  <a href="https://soundcloud.com/suimamusic" target="_blank" rel="noopener noreferrer" className="text-[14px] text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]">
-                    SoundCloud
-                  </a>
-                </div>
+                <dt className="font-wide text-[11px] font-bold uppercase tracking-wider text-faint">Social</dt>
+                <dd className="mt-2 flex gap-5 text-[15px]">
+                  <a href="https://github.com/alextongme" target="_blank" rel="noopener noreferrer" className={textLink}>GitHub</a>
+                  <a href="https://open.spotify.com/artist/4lBI0UKOxwdfOk4iORLmBP" target="_blank" rel="noopener noreferrer" className={textLink}>Spotify</a>
+                  <a href="https://soundcloud.com/suimamusic" target="_blank" rel="noopener noreferrer" className={textLink}>SoundCloud</a>
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
 
-          {/* Right — form */}
           <div className="flex flex-col justify-center">
             <form
               noValidate
@@ -63,58 +49,29 @@ export default function ContactPage() {
               }}
               className="flex flex-col gap-5"
             >
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                    First Name
-                  </label>
-                  <input
-                    name="firstName"
-                    required
-                    className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
-                  />
+                  <label htmlFor="contact-first" className={label}>First name</label>
+                  <input id="contact-first" name="firstName" autoComplete="given-name" required className={field} />
                 </div>
                 <div>
-                  <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                    Last Name
-                  </label>
-                  <input
-                    name="lastName"
-                    required
-                    className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
-                  />
+                  <label htmlFor="contact-last" className={label}>Last name</label>
+                  <input id="contact-last" name="lastName" autoComplete="family-name" required className={field} />
                 </div>
               </div>
               <div>
-                <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                  Email
-                </label>
-                <input
-                  name="email"
-                  type="email"
-                  required
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
-                />
+                <label htmlFor="contact-email" className={label}>Email</label>
+                <input id="contact-email" name="email" type="email" autoComplete="email" required className={field} />
               </div>
               <div>
-                <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                  Message
-                </label>
-                <textarea
-                  name="message"
-                  required
-                  rows={6}
-                  className="w-full resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
-                />
+                <label htmlFor="contact-message" className={label}>Message</label>
+                <textarea id="contact-message" name="message" required rows={6} className={`${field} resize-y`} />
               </div>
-              <button
-                type="submit"
-                className="self-start rounded-full bg-[var(--color-accent)] px-8 py-3 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80"
-              >
-                Send Message
+              <button type="submit" className={`${btnPrimary} self-start`}>
+                Send message
               </button>
               {notice && (
-                <p role="status" className="-mt-2 text-[13px] leading-snug text-[var(--color-text-muted)]">
+                <p role="status" className="-mt-2 text-[13px] leading-snug text-muted">
                   This is a portfolio demo, so messages are not sent.
                 </p>
               )}

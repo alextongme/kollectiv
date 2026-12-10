@@ -3,6 +3,7 @@
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { btnPrimary, field, label } from "@/lib/ui";
 
 interface Post {
   title: string;
@@ -53,7 +54,7 @@ export default function EditPostPage({
   if (!post) {
     return (
       <div className="flex h-full items-center justify-center p-8">
-        <p className="text-[var(--color-text-muted)]">{missing ? "Post not found." : "Loading..."}</p>
+        <p role="status" className="text-muted">{missing ? "Post not found." : "Loading…"}</p>
       </div>
     );
   }
@@ -62,7 +63,7 @@ export default function EditPostPage({
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5 sm:p-8">
       <Link
         href="/account/posts"
-        className="self-start text-sm text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+        className="font-wide self-start text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hocus:text-paper"
       >
         &larr; Back to posts
       </Link>
@@ -71,20 +72,21 @@ export default function EditPostPage({
       <Field label="Subtitle" value={post.subtitle || ""} onChange={(v) => setPost({ ...post, subtitle: v })} />
 
       <div>
-        <label className="mb-1.5 block font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
+        <label htmlFor="edit-content" className={label}>
           Content
         </label>
         <textarea
+          id="edit-content"
           value={post.content || ""}
           onChange={(e) => setPost({ ...post, content: e.target.value })}
           rows={8}
-          className="w-full resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[var(--color-accent)]"
+          className={`${field} resize-y`}
         />
       </div>
 
       <Field label="Image URL" value={post.imageUrl || ""} onChange={(v) => setPost({ ...post, imageUrl: v })} />
       {error && (
-        <p role="alert" className="text-[13px] leading-snug text-[var(--color-text-muted)]">
+        <p role="alert" className="text-[13px] leading-snug text-danger">
           {error}
         </p>
       )}
@@ -92,25 +94,22 @@ export default function EditPostPage({
       <button
         type="submit"
         disabled={saving}
-        className="self-start rounded-full bg-[var(--color-accent)] px-6 py-2.5 font-[var(--font-heading)] text-[13px] font-bold tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80 disabled:opacity-50"
+        className={`${btnPrimary} self-start`}
       >
-        {saving ? "Saving..." : "Update"}
+        {saving ? "Saving…" : "Update"}
       </button>
     </form>
   );
 }
 
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function Field({ label: text, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const id = `edit-${text.toLowerCase().replace(/\W+/g, "-")}`;
   return (
     <div>
-      <label className="mb-1.5 block font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-        {label}
+      <label htmlFor={id} className={label}>
+        {text}
       </label>
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[var(--color-accent)]"
-      />
+      <input id={id} value={value} onChange={(e) => onChange(e.target.value)} className={field} />
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { viewerOf, visiblePosts } from "@/lib/sandbox";
+import { PostCard, formatPostDate } from "@/components/post-card";
+import { SectionTitle } from "@/components/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -19,119 +21,64 @@ export default async function BlogPage() {
 
   return (
     <div>
-      {/* Hero post */}
+      {/* Latest post, full width */}
       {hero && (
         <Link href={`/blog/${hero.id}`} className="group relative block">
-          <div className="relative flex min-h-[70vh] w-full items-end overflow-hidden sm:min-h-[80vh]">
+          <div className="relative flex min-h-[70vh] w-full items-end overflow-hidden sm:min-h-[78vh]">
             {hero.imageUrl && (
               <Image
                 src={hero.imageUrl}
-                alt={hero.title || "Blog post"}
+                alt=""
                 fill
-                className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.02]"
+                className="object-cover"
                 sizes="100vw"
                 priority
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-[var(--color-surface)]/50 to-transparent" />
+            {/* Keeps the title readable over any photo */}
+            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-transparent" />
 
-            <div className="force-white relative w-full">
-              <div className="w-full px-5 pb-12 pt-16 sm:px-8 md:max-w-4xl md:px-16 md:pb-20">
-                <span className="animate-fade-up inline-block rounded-full bg-[var(--color-accent)] px-3 py-1 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)]">
+            <div className="relative w-full">
+              <div className="mx-auto max-w-[1400px] px-5 pb-12 pt-16 sm:px-8 md:pb-20">
+                <p className="font-wide text-[12px] font-bold uppercase tracking-wider text-paper/70">
                   Latest
-                </span>
-                <h1 className="animate-fade-up delay-1 mt-4 font-[var(--font-heading)] text-4xl font-bold leading-[1.1] text-white sm:text-5xl md:text-7xl">
+                  {hero.artist && <> · {hero.artist.username}</>}
+                  {" · "}
+                  <time dateTime={new Date(hero.createdAt).toISOString()}>{formatPostDate(hero.createdAt)}</time>
+                </p>
+                <h1 className="mt-4 max-w-4xl font-heading text-4xl font-extrabold leading-[1.05] text-paper decoration-accent decoration-4 underline-offset-8 group-hocus:underline sm:text-6xl md:text-7xl">
                   {hero.title}
                 </h1>
-                <p className="animate-fade-up delay-2 mt-4 max-w-xl text-[15px] leading-relaxed text-white/70 sm:text-lg">
-                  {hero.subtitle}
+                {hero.subtitle && (
+                  <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-paper/80 sm:text-lg">
+                    {hero.subtitle}
+                  </p>
+                )}
+                <p className="font-wide mt-7 inline-flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-wider text-paper">
+                  Read article
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
                 </p>
-                <div className="animate-fade-up delay-3 mt-6 flex items-center gap-4">
-                  <span className="inline-flex items-center gap-2 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-accent)] transition-all group-hover:gap-3">
-                    Read Article
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
-                  </span>
-                  {hero.artist && (
-                    <>
-                      <span className="h-4 w-px bg-white/20" />
-                      <span className="text-[13px] text-white/40">
-                        by {hero.artist.username}
-                      </span>
-                    </>
-                  )}
-                </div>
               </div>
             </div>
           </div>
         </Link>
       )}
 
-      {/* Ticker / marquee */}
-      <div className="overflow-hidden border-y border-[var(--color-border)] bg-[var(--color-surface-raised)] py-3">
-        <div className="animate-ticker flex whitespace-nowrap">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i} className="mx-8 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-widest text-[var(--color-text-faint)]">
-              Music <span className="text-[var(--color-accent)]">/</span> Culture <span className="text-[var(--color-accent)]">/</span> Fashion <span className="text-[var(--color-accent)]">/</span> NYC <span className="text-[var(--color-accent)]">/</span> Parties
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Recent posts */}
+      {/* Everything else */}
       {rest.length > 0 && (
-        <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24">
-          <div className="mb-10 flex items-center justify-between">
-            <h2 className="font-[var(--font-heading)] text-xl font-bold uppercase tracking-wide text-white">
-              Recent
-            </h2>
-            <div className="h-px flex-1 ml-6 bg-[var(--color-border)]" />
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section aria-labelledby="recent" className="mx-auto max-w-[1400px] px-5 pt-10 pb-16 sm:px-8 sm:pt-12 sm:pb-24">
+          <SectionTitle id="recent">Recent</SectionTitle>
+          <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((post) => (
-              <Link
-                key={post.id}
-                href={`/blog/${post.id}`}
-                className="group overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] transition-all hover:border-[var(--color-accent)]/30"
-              >
-                {post.imageUrl && (
-                  <div className="relative aspect-[16/10] w-full overflow-hidden">
-                    <Image
-                      src={post.imageUrl}
-                      alt={post.title || "Blog post"}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                  </div>
-                )}
-                <div className="p-5 sm:p-6">
-                  <h3 className="font-[var(--font-heading)] text-lg font-bold leading-tight text-white transition-colors group-hover:text-[var(--color-accent)]">
-                    {post.title}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-text-muted)]">
-                    {post.subtitle}
-                  </p>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-accent)] opacity-0 transition-opacity group-hover:opacity-100">
-                      Read More &rarr;
-                    </span>
-                    {post.artist && (
-                      <span className="text-[13px] text-[var(--color-text-faint)]">
-                        {post.artist.username}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </Link>
+              <PostCard key={post.id} post={post} />
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {posts.length === 0 && (
         <div className="flex min-h-[60vh] items-center justify-center">
-          <p className="font-[var(--font-heading)] text-lg font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
+          <p className="font-wide text-lg font-bold uppercase text-faint">
             No posts yet. Check back soon.
           </p>
         </div>

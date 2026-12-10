@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { isPast, orderEvents } from "@/lib/events";
 import { DemoSignup } from "@/components/demo-signup";
-import { EventMeta } from "@/components/event-meta";
+import { EventCard } from "@/components/event-card";
+import { PageHeader, SectionTitle } from "@/components/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -15,84 +15,57 @@ export default async function EventsPage() {
     }),
     now
   );
+  const upcoming = events.filter((e) => e.date && !isPast(e, now));
+  const tba = events.filter((e) => !e.date);
+  const past = events.filter((e) => isPast(e, now));
+  const groups = [
+    { id: "upcoming", title: "Upcoming", events: upcoming },
+    { id: "tba", title: "Date TBA", events: tba },
+  ].filter((g) => g.events.length > 0);
 
   return (
     <div>
-      {/* Header */}
-      <div className="border-b border-[var(--color-border)]">
-        <div className="mx-auto max-w-[1400px] px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
-          <span className="inline-block rounded-full bg-[var(--color-accent)] px-3 py-1 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)]">
-            Upcoming
-          </span>
-          <h1 className="mt-5 font-[var(--font-heading)] text-5xl font-bold text-white sm:text-7xl">
-            Events
-          </h1>
-          <p className="mt-4 text-lg text-[var(--color-text-muted)]">
-            Parties, shows, and gatherings across New York City.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        label="NYC"
+        title="Events"
+        intro="Parties, shows, and gatherings across New York City."
+        aside={upcoming.length > 0 ? `${upcoming.length} coming up` : undefined}
+      />
 
-      {/* Events */}
       {events.length > 0 ? (
-        <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24">
-          <div className="grid gap-5 sm:grid-cols-2">
-            {events.map((event) => {
-              const past = isPast(event, now);
-              return (
-                <div
-                  key={event.id}
-                  className="group relative overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)]"
-                >
-                  {event.imageUrl && (
-                    <div className="relative aspect-[16/9] w-full overflow-hidden">
-                      <Image
-                        src={event.imageUrl}
-                        alt={event.title || "Event"}
-                        fill
-                        className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                        sizes="(max-width: 640px) 100vw, 50vw"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+        <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8 sm:py-20">
+          {groups.map((group, g) => (
+            <section key={group.id} aria-labelledby={`events-${group.id}`} className={g > 0 ? "mt-16 sm:mt-24" : undefined}>
+              <SectionTitle id={`events-${group.id}`}>{group.title}</SectionTitle>
+              <div className="grid gap-6 sm:grid-cols-2">
+                {group.events.map((event, i) => (
+                  <EventCard key={event.id} event={event} past={false} priority={g === 0 && i < 2}>
+                    <div className="mt-auto pt-6">
+                      <p className="font-wide mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">
+                        Guest list
+                      </p>
+                      <DemoSignup type="tel" placeholder="Your number" label="Phone number for the guest list" />
                     </div>
-                  )}
+                  </EventCard>
+                ))}
+              </div>
+            </section>
+          ))}
 
-                  <div className="p-6 sm:p-8">
-                    <EventMeta date={event.date} venue={event.venue} past={past} />
-                    <h2 className="font-[var(--font-heading)] text-2xl font-bold leading-tight text-white sm:text-3xl">
-                      {event.title}
-                    </h2>
-                    <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text-muted)]">
-                      {event.description}
-                    </p>
-
-                    {/* Guest list (none for a party that has happened) */}
-                    {!past && (
-                      <div className="mt-6">
-                        <p className="font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                          Guest List
-                        </p>
-                        <DemoSignup
-                          type="tel"
-                          placeholder="Your number"
-                          label="Phone number for the guest list"
-                          formClassName="mt-2 flex"
-                          inputClassName="min-w-0 flex-1 rounded-l-full border border-[var(--color-border)] border-r-0 bg-[var(--color-surface)] px-5 py-3 text-sm text-white outline-none placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
-                          buttonClassName="shrink-0 rounded-r-full bg-[var(--color-accent)] px-6 py-3 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          {past.length > 0 && (
+            <section aria-labelledby="events-past" className={groups.length > 0 ? "mt-16 sm:mt-24" : undefined}>
+              <SectionTitle id="events-past">Past</SectionTitle>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {past.map((event) => (
+                  <EventCard key={event.id} event={event} past />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       ) : (
         <div className="flex min-h-[50vh] items-center justify-center">
-          <p className="font-[var(--font-heading)] text-lg font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-            No events yet. Stay tuned.
-          </p>
+          <p className="font-wide text-lg font-bold uppercase text-faint">No events yet. Stay tuned.</p>
         </div>
       )}
     </div>

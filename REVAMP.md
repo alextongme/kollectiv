@@ -132,8 +132,8 @@ Every child component received its data and callbacks through props, multiple le
 The new architecture leverages the App Router's server/client component split:
 
 - **Server components** (default) fetch data directly from Prisma at request time. The blog listing page, artist profiles, and event pages are all server components — zero client-side JavaScript for data fetching.
-- **Client components** (explicitly marked with `"use client"`) handle interactivity: the navbar with its login modal, the dark mode toggle, form pages for creating and editing posts.
-- **Layouts** handle shared UI and access control. The account section has a layout that checks the session server-side and redirects unauthenticated users before any page content renders.
+- **Client components** (explicitly marked with `"use client"`) handle interactivity: the navbar with its login modal, and the form pages for creating and editing posts.
+- **Layouts** handle shared UI and access control. The account section has a layout that checks the session and shows a log-in prompt instead of the page to anyone signed out; the API routes behind it refuse unauthenticated requests on the server.
 
 I directed Claude Code to use this server/client split intentionally — not just slapping `"use client"` on everything, which is a common pitfall when migrating to the App Router.
 
@@ -141,7 +141,7 @@ I directed Claude Code to use this server/client split intentionally — not jus
 
 The old app had per-component CSS files (`Blog.css`, `Navbar.css`, etc.) with no shared design tokens or utility system. Styling changes required context-switching between JSX and CSS files, and specificity conflicts were a recurring issue.
 
-Tailwind eliminated the CSS files entirely. Every style is co-located with the markup, design tokens are consistent by default, and dark mode support came essentially free via the `dark:` variant prefix. Claude Code converted each component's styling, and I adjusted the visual details to match the design I wanted.
+Tailwind eliminated the CSS files entirely. Every style is co-located with the markup, and the colors and fonts are design tokens defined once in `app/globals.css`. Claude Code converted each component's styling, and I adjusted the visual details to match the design I wanted.
 
 ## What Claude Code Did Well
 

@@ -14,21 +14,21 @@ export function EventMeta({
   if (!date && !venue) return null;
 
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide">
+    <div className="font-wide mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase tracking-wider">
       {past && (
-        <span className="rounded-full border border-[var(--color-border)] px-2.5 py-0.5 text-[var(--color-text-faint)]">
+        <span className="rounded-sm border border-line px-2 py-0.5 text-faint">
           Past
         </span>
       )}
       {date && (
         <time
           dateTime={new Date(date).toISOString()}
-          className={past ? "text-[var(--color-text-faint)]" : "text-[var(--color-accent)]"}
+          className={past ? "text-faint" : "text-accent"}
         >
           {formatEventDate(date)}
         </time>
       )}
-      {venue && <span className="text-[var(--color-text-muted)]">{venue}</span>}
+      {venue && <span className="text-muted">{venue}</span>}
     </div>
   );
 }
