@@ -6,6 +6,8 @@
 
 Click **Login**, then **Try Demo**, to sign in as the demo artist and write, edit or delete posts. The demo runs on free hosting and is shared, so posts others leave may show up.
 
+![The kollectiv home page: the latest blog post as a full-width hero under the site navigation](./media/screenshot.jpg)
+
 ## Concept
 For some time now, I've been wanting to start a musical collective/brand of NYC DJs/Music Producers with a common interest in sharing their work and throwing recurring events in the NYC area. Just great music, a thriving community, and the chance for local artists to share their work/gigs with local music lovers desperate to find new music. In addition to sharing their work/gigs, I also wanted to allow each artist to have their own personal blog which would feed into a larger blog for the entire website which could be about almost anything but primarily focus on music, whether they be album reviews, artist recommendations, reviews of the vast collection of venues in NYC, djing tips, production tips, anything related to music!!!
 
@@ -28,7 +30,10 @@ This is version 2. The original was an Express and React 15 app on Heroku; [REVA
 ### Tests
 `npm test` runs the test suite with Node's built-in test runner. It needs no database and no environment variables, because the Prisma client is replaced with a fake.
 
-The tests cover login (the password check and what goes into the session token), that every route which needs a login answers 401 without one, and which fields the API routes read and write. CI runs the tests, a type check and a production build on every push and pull request.
+The tests cover login (the password check and what goes into the session token), that every route which needs a login answers 401 without one, that only a post's author can edit or delete it, and which fields the API routes read and write. CI runs the tests, a type check and a production build on every push and pull request.
+
+## License
+[MIT](./LICENSE)
 
 ## The original plan
 The sections below are the original project plan, kept as written.
