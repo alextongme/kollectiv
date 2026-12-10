@@ -8,7 +8,7 @@ export default function AboutPage() {
             <span className="animate-fade-up inline-block w-fit rounded-full bg-[var(--color-accent)] px-3 py-1 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)]">
               About
             </span>
-            <h1 className="animate-fade-up delay-1 mt-6 font-[var(--font-heading)] text-5xl font-bold leading-[1.1] text-white sm:text-7xl lg:text-8xl">
+            <h1 className="animate-fade-up delay-1 mt-6 font-[var(--font-heading)] text-5xl font-bold leading-[1.1] text-white sm:text-7xl xl:text-8xl">
               The<br />Kollective
             </h1>
             <p className="animate-fade-up delay-2 mt-6 font-[var(--font-heading)] text-[15px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">

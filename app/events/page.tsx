@@ -65,7 +65,7 @@ export default async function EventsPage() {
                       <input
                         type="tel"
                         placeholder="Your number"
-                        className="flex-1 rounded-l-full border border-[var(--color-border)] border-r-0 bg-[var(--color-surface)] px-5 py-3 text-sm text-white outline-none placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
+                        className="min-w-0 flex-1 rounded-l-full border border-[var(--color-border)] border-r-0 bg-[var(--color-surface)] px-5 py-3 text-sm text-white outline-none placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
                       />
                       <button className="shrink-0 rounded-r-full bg-[var(--color-accent)] px-6 py-3 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80">
                         Join

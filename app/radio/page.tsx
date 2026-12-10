@@ -34,7 +34,7 @@ export default function RadioPage() {
             <span className="inline-block rounded-full bg-[var(--color-accent)] px-3 py-1 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)]">
               Live from NYC
             </span>
-            <h1 className="mt-5 font-[var(--font-heading)] text-5xl font-bold leading-[1.1] text-white sm:text-7xl">
+            <h1 className="mt-5 font-[var(--font-heading)] text-4xl font-bold leading-[1.1] text-white min-[360px]:text-5xl sm:text-7xl">
               THE KOLLECTIVE<br />Radio
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-[var(--color-text-muted)] sm:text-xl">
@@ -52,7 +52,7 @@ export default function RadioPage() {
         <div className="mb-10 flex items-center gap-1 rounded-full bg-[var(--color-surface-raised)] p-1 w-fit border border-[var(--color-border)]">
           <button
             onClick={() => setTab("soundcloud")}
-            className={`rounded-full px-5 py-2 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide transition-all ${
+            className={`rounded-full px-5 py-2.5 font-[var(--font-heading)] sm:py-2 text-[13px] font-bold uppercase tracking-wide transition-all ${
               tab === "soundcloud"
                 ? "bg-[var(--color-accent)] text-[var(--color-surface)]"
                 : "text-[var(--color-text-muted)] hover:text-white"
@@ -62,7 +62,7 @@ export default function RadioPage() {
           </button>
           <button
             onClick={() => setTab("youtube")}
-            className={`rounded-full px-5 py-2 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide transition-all ${
+            className={`rounded-full px-5 py-2.5 font-[var(--font-heading)] sm:py-2 text-[13px] font-bold uppercase tracking-wide transition-all ${
               tab === "youtube"
                 ? "bg-[var(--color-accent)] text-[var(--color-surface)]"
                 : "text-[var(--color-text-muted)] hover:text-white"
