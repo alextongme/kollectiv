@@ -11,12 +11,14 @@ let listArtists: typeof import("../app/api/artists/route").GET;
 let listPosts: typeof import("../app/api/blog/route").GET;
 let getPost: typeof import("../app/api/blog/[id]/route").GET;
 let listEvents: typeof import("../app/api/events/route").GET;
+let sendMessage: typeof import("../app/api/contact/route").POST;
 
 before(async () => {
   listArtists = (await import("../app/api/artists/route")).GET;
   listPosts = (await import("../app/api/blog/route")).GET;
   getPost = (await import("../app/api/blog/[id]/route")).GET;
   listEvents = (await import("../app/api/events/route")).GET;
+  sendMessage = (await import("../app/api/contact/route")).POST;
 });
 
 const request = new Request("http://localhost/api");
@@ -88,5 +90,24 @@ describe("public read routes", () => {
 
     assert.equal(res.status, 404);
     assert.deepEqual(await res.json(), { error: "Not found" });
+  });
+
+  for (const id of ["abc", "0", "-1", "1.5", "1e3", "12abc", " 12", "99999999999"]) {
+    test(`GET /api/blog/${JSON.stringify(id)} answers 404 without asking the database`, async () => {
+      const res = await getPost(request, withId(id));
+
+      assert.equal(res.status, 404);
+      assert.deepEqual(await res.json(), { error: "Not found" });
+      assert.equal(calls.length, 0);
+    });
+  }
+
+  test("POST /api/contact says messages are not sent, and never claims success", async () => {
+    const res = await sendMessage();
+
+    assert.equal(res.status, 501);
+    assert.deepEqual(await res.json(), {
+      error: "This is a portfolio demo, so messages are not sent.",
+    });
   });
 });

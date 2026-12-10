@@ -7,7 +7,10 @@ type Call = { model: string; method: string; args: any };
 export const calls: Call[] = [];
 const results = new Map<string, unknown>();
 
-/** Set what a query returns, for example returns("artist.findUnique", row). */
+/**
+ * Set what a query returns, for example returns("artist.findUnique", row).
+ * Give it an Error and the query throws it instead.
+ */
 export function returns(query: string, value: unknown) {
   results.set(query, value);
 }
@@ -23,7 +26,9 @@ function model(name: string) {
     {
       get: (_target, method) => async (args: unknown) => {
         calls.push({ model: name, method: String(method), args });
-        return results.get(`${name}.${String(method)}`) ?? null;
+        const result = results.get(`${name}.${String(method)}`) ?? null;
+        if (result instanceof Error) throw result;
+        return result;
       },
     }
   );

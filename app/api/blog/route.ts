@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { viewerOf, visiblePosts } from "@/lib/sandbox";
+import { checkText, postRules, readBody } from "@/lib/validate";
 
 export async function GET() {
   const viewer = viewerOf(await getServerSession(authOptions));
@@ -21,13 +22,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await req.json();
+  const body = await readBody(req);
+  if (!body) {
+    return NextResponse.json({ error: "Send the post as a JSON object" }, { status: 400 });
+  }
+  const checked = checkText(body, postRules);
+  if ("error" in checked) {
+    return NextResponse.json({ error: checked.error }, { status: 400 });
+  }
+
   const post = await prisma.blogPost.create({
     data: {
-      title: body.title,
-      subtitle: body.subtitle,
-      content: body.content,
-      imageUrl: body.imageUrl,
+      ...checked.data,
       artistId: viewer.artistId,
       sandbox: viewer.sandbox,
     },

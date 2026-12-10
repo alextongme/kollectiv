@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 
-export async function POST(req: Request) {
-  const body = await req.json();
-
-  // TODO: integrate with an email service (Resend, SendGrid, etc.)
-  console.log("Contact form submission:", body);
-
-  return NextResponse.json({ ok: true });
+// This is a portfolio demo with no mailbox behind it. The route says so and
+// does not read, log or keep what was sent.
+export async function POST() {
+  return NextResponse.json(
+    { error: "This is a portfolio demo, so messages are not sent." },
+    { status: 501 }
+  );
 }

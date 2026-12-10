@@ -18,6 +18,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (session) {
@@ -30,12 +31,18 @@ export default function ProfilePage() {
   async function handleSave() {
     if (!profile) return;
     setSaving(true);
-    await fetch("/api/account", {
+    const res = await fetch("/api/account", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(profile),
     });
     setSaving(false);
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      setError(body?.error ? `Not saved: ${body.error}.` : "Not saved. Please try again.");
+      return;
+    }
+    setError("");
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   }
@@ -75,6 +82,11 @@ export default function ProfilePage() {
 
       <Field label="Image URL" value={profile.imageUrl || ""} onChange={(v) => update("imageUrl", v)} />
 
+      {error && (
+        <p role="alert" className="text-[13px] leading-snug text-[var(--color-text-muted)]">
+          {error}
+        </p>
+      )}
       <p className="text-[13px] text-[var(--color-text-faint)]">
         Member since {new Date(profile.createdAt).toLocaleDateString()}
       </p>
