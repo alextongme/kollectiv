@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSession, signIn, signOut } from "next-auth/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTheme } from "./theme-provider";
 
 export function Navbar() {
@@ -10,6 +10,8 @@ export function Navbar() {
   const { theme, toggle } = useTheme();
   const [showLogin, setShowLogin] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
+  const [playerMounted, setPlayerMounted] = useState(false);
+  const playerRef = useRef<HTMLDivElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [username, setUsername] = useState("");
@@ -26,6 +28,24 @@ export function Navbar() {
     document.body.classList.toggle("mobile-menu-open", mobileOpen);
     return () => document.body.classList.remove("mobile-menu-open");
   }, [mobileOpen]);
+
+  useEffect(() => {
+    if (showPlayer) setPlayerMounted(true);
+  }, [showPlayer]);
+
+  // Tap anywhere outside the player minimizes it. Taps inside the SoundCloud
+  // iframe never reach this document, so using the player doesn't close it.
+  useEffect(() => {
+    if (!showPlayer) return;
+    function onPointerDown(e: PointerEvent) {
+      const target = e.target as Element;
+      if (playerRef.current?.contains(target)) return;
+      if (target.closest("[data-player-toggle]")) return;
+      setShowPlayer(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [showPlayer]);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -111,6 +131,7 @@ export function Navbar() {
                 <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
               </a>
               <button
+                data-player-toggle
                 onClick={() => setShowPlayer((v) => !v)}
                 className={`transition-colors ${showPlayer ? "text-[var(--color-accent)]" : "text-[var(--color-text-faint)] hover:text-white"}`}
                 aria-label="SoundCloud"
@@ -152,10 +173,13 @@ export function Navbar() {
           </button>
         </div>
 
-        {/* SoundCloud player dropdown */}
-        {showPlayer && (
-          <div className="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
-            <div className="mx-auto max-w-[1400px] px-5 py-3 sm:px-8">
+        {/* SoundCloud player dropdown: stays mounted once opened so minimizing keeps the music playing */}
+        {playerMounted && (
+          <div
+            ref={playerRef}
+            className={`border-t border-[var(--color-border)] bg-[var(--color-surface)] ${showPlayer ? "" : "hidden"}`}
+          >
+            <div className="mx-auto flex max-w-[1400px] items-start gap-2 px-5 py-3 sm:px-8">
               <iframe
                 width="100%"
                 height="166"
@@ -163,8 +187,15 @@ export function Navbar() {
                 frameBorder="no"
                 allow="autoplay"
                 src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/suimamusic&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;visual=false&amp;color=%23CDFF50"
-                className="block rounded"
+                className="block min-w-0 flex-1 rounded"
               />
+              <button
+                onClick={() => setShowPlayer(false)}
+                className="flex h-10 w-10 shrink-0 items-center justify-center text-[var(--color-text-faint)] transition-colors hover:text-white"
+                aria-label="Minimize player"
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M18 15l-6-6-6 6"/></svg>
+              </button>
             </div>
           </div>
         )}
@@ -208,6 +239,7 @@ export function Navbar() {
                 <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
               </a>
               <button
+                data-player-toggle
                 onClick={() => { setShowPlayer((v) => !v); setMobileOpen(false); }}
                 className="flex h-10 w-10 items-center justify-center text-[var(--color-text-muted)] hover:text-white"
                 aria-label="SoundCloud"
