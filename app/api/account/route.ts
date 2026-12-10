@@ -3,6 +3,18 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 
+// The columns an account response may carry. The password hash is not one.
+const publicFields = {
+  id: true,
+  username: true,
+  firstName: true,
+  lastName: true,
+  bio: true,
+  email: true,
+  imageUrl: true,
+  createdAt: true,
+} as const;
+
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
@@ -11,16 +23,7 @@ export async function GET() {
 
   const artist = await prisma.artist.findUnique({
     where: { id: (session.user as any).artistId },
-    select: {
-      id: true,
-      username: true,
-      firstName: true,
-      lastName: true,
-      bio: true,
-      email: true,
-      imageUrl: true,
-      createdAt: true,
-    },
+    select: publicFields,
   });
 
   return NextResponse.json(artist);
@@ -42,6 +45,7 @@ export async function PUT(req: Request) {
       email: body.email,
       imageUrl: body.imageUrl,
     },
+    select: publicFields,
   });
 
   return NextResponse.json(artist);

@@ -19,6 +19,22 @@ export async function GET(
   return NextResponse.json(post);
 }
 
+// A post can be changed or removed only by the artist who wrote it. Answers
+// with the refusal to send, or null when the signed-in artist owns the post.
+async function refuseUnlessOwner(postId: number, artistId: number) {
+  const post = await prisma.blogPost.findUnique({
+    where: { id: postId },
+    select: { artistId: true },
+  });
+  if (!post) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if (post.artistId !== artistId) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  return null;
+}
+
 export async function PUT(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -29,6 +45,9 @@ export async function PUT(
   }
 
   const { id } = await params;
+  const refusal = await refuseUnlessOwner(Number(id), (session.user as any).artistId);
+  if (refusal) return refusal;
+
   const body = await req.json();
   const post = await prisma.blogPost.update({
     where: { id: Number(id) },
@@ -53,6 +72,9 @@ export async function DELETE(
   }
 
   const { id } = await params;
+  const refusal = await refuseUnlessOwner(Number(id), (session.user as any).artistId);
+  if (refusal) return refusal;
+
   await prisma.blogPost.delete({ where: { id: Number(id) } });
   return NextResponse.json({ ok: true });
 }

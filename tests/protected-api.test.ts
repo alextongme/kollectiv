@@ -70,14 +70,16 @@ describe("signed in as artist 7", () => {
     });
   });
 
-  test("PUT /api/blog/:id changes only the post's content fields", async () => {
+  test("PUT /api/blog/:id changes only the content fields of the artist's own post", async () => {
+    returns("blogPost.findUnique", { artistId: 7 });
     returns("blogPost.update", { id: 5 });
 
     const res = await blogPost.PUT(json("PUT", { title: "New", artistId: 99, id: 1 }), withId("5"));
 
     assert.equal(res.status, 200);
-    assert.deepEqual(calls[0].args.where, { id: 5 });
-    assert.deepEqual(Object.keys(calls[0].args.data).sort(), [
+    const update = calls.find((call) => call.method === "update")!;
+    assert.deepEqual(update.args.where, { id: 5 });
+    assert.deepEqual(Object.keys(update.args.data).sort(), [
       "content",
       "imageUrl",
       "subtitle",
@@ -85,16 +87,42 @@ describe("signed in as artist 7", () => {
     ]);
   });
 
-  test("DELETE /api/blog/:id deletes the post with that id", async () => {
+  test("DELETE /api/blog/:id deletes the artist's own post", async () => {
+    returns("blogPost.findUnique", { artistId: 7 });
+
     const res = await blogPost.DELETE(json("DELETE", {}), withId("5"));
 
     assert.deepEqual(await res.json(), { ok: true });
-    assert.deepEqual(calls[0], {
+    assert.deepEqual(calls.at(-1), {
       model: "blogPost",
       method: "delete",
       args: { where: { id: 5 } },
     });
   });
+
+  const onAPost: Record<string, () => Promise<Response>> = {
+    "PUT /api/blog/:id": () => blogPost.PUT(json("PUT", { title: "Defaced" }), withId("5")),
+    "DELETE /api/blog/:id": () => blogPost.DELETE(json("DELETE", {}), withId("5")),
+  };
+
+  for (const [route, attempt] of Object.entries(onAPost)) {
+    test(`${route} answers 403 for another artist's post and leaves it alone`, async () => {
+      returns("blogPost.findUnique", { artistId: 8 });
+
+      const res = await attempt();
+
+      assert.equal(res.status, 403);
+      assert.deepEqual(await res.json(), { error: "Forbidden" });
+      assert.deepEqual(calls.map((call) => call.method), ["findUnique"]);
+    });
+
+    test(`${route} answers 404 for a post that does not exist`, async () => {
+      const res = await attempt();
+
+      assert.equal(res.status, 404);
+      assert.deepEqual(calls.map((call) => call.method), ["findUnique"]);
+    });
+  }
 
   test("GET /api/account reads the signed-in artist without the password hash", async () => {
     returns("artist.findUnique", { id: 7, username: "nightowl" });
@@ -103,6 +131,15 @@ describe("signed in as artist 7", () => {
 
     assert.deepEqual(await res.json(), { id: 7, username: "nightowl" });
     assert.deepEqual(calls[0].args.where, { id: 7 });
+    assert.ok(!("password" in calls[0].args.select));
+  });
+
+  test("PUT /api/account asks the database for the profile without the password hash", async () => {
+    returns("artist.update", { id: 7 });
+
+    await account.PUT(json("PUT", { bio: "New bio" }));
+
+    assert.ok(calls[0].args.select, "the update must name the columns it returns");
     assert.ok(!("password" in calls[0].args.select));
   });
 
