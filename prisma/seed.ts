@@ -11,14 +11,16 @@ async function main() {
   const hash = await bcrypt.hash("password123", 10);
   const demoHash = await bcrypt.hash("demo123", 10);
 
-  // Demo user
+  // Demo user: the "Try demo" button signs in as this artist.
+  // Photo: "Free man monkey gorilla costume", CC0, rawpixel.com/image/5926185
   const demo = await prisma.artist.create({
     data: {
-      username: "demo",
+      username: "mikedemo",
       password: demoHash,
-      firstName: "Demo",
-      lastName: "User",
-      bio: "A demo account for exploring THE KOLLECTIVE.",
+      firstName: "Mike",
+      lastName: "Demo",
+      imageUrl: "/images/djs/mike-demo.jpg",
+      bio: "Brooklyn's most dependable warm-up DJ. Four hundred unfinished demos, zero backups. The mask stays on until the headliner shows up.",
       email: "demo@thekollective.nyc",
     },
   });

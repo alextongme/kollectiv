@@ -312,7 +312,7 @@ export function Navbar() {
             <button
               type="button"
               disabled={loading}
-              onClick={() => finishLogin("demo", "demo123")}
+              onClick={() => finishLogin("mikedemo", "demo123")}
               className={btnSecondary}
             >
               Try demo

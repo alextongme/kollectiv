@@ -77,11 +77,11 @@ export default async function ArtistPage({
               )}
             </div>
 
-            <div className="min-w-0">
+            <div className="@container min-w-0 flex-1">
               <p className="font-wide text-[12px] font-bold uppercase tracking-wider text-faint">
                 The crew{name && <> · {name}</>}
               </p>
-              <h1 className="font-wide mt-3 text-5xl font-black uppercase leading-[0.95] text-paper [overflow-wrap:anywhere] sm:text-7xl">
+              <h1 className="font-wide mt-3 text-[min(4.5rem,10cqw)] font-black uppercase leading-[0.95] text-paper [overflow-wrap:anywhere]">
                 {artist.username}
               </h1>
               {artist.bio && (
