@@ -13,13 +13,8 @@ const soundcloudEpisodes = [
   { title: "[THE KOLLECTIVE] 006: SUIMA — Eurodance Mix", url: "https://soundcloud.com/suimamusic/vol-006-suima" },
   { title: "[THE KOLLECTIVE] 005: WILLY XO — Garage House", url: "https://soundcloud.com/suimamusic/kollective-vol-005" },
   { title: "[THE KOLLECTIVE] 003: Hayden — Hard House", url: "https://soundcloud.com/suimamusic/the-kollective-003" },
-  { title: "[THE KOLLECTIVE] 002: CØB — Eurodance", url: "https://soundcloud.com/suimamusic/the-kollective-002-cob" },
+  { title: "[THE KOLLECTIVE] 002: CØB — Eurodance", url: "https://soundcloud.com/suimamusic/the-kollective-002" },
   { title: "[THE KOLLECTIVE] 001: SUIMA — Eurodance", url: "https://soundcloud.com/suimamusic/kollective-001" },
-];
-
-const youtubeEpisodes = [
-  { title: "[THE KOLLECTIVE] 011", videoId: "VIDEO_ID_011" },
-  { title: "[THE KOLLECTIVE] 010", videoId: "VIDEO_ID_010" },
 ];
 
 export default function RadioPage() {

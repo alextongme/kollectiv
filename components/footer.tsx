@@ -1,3 +1,5 @@
+import { DemoSignup } from "@/components/demo-signup";
+
 export function Footer() {
   return (
     <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
@@ -12,16 +14,14 @@ export function Footer() {
               Get updates on new posts, events, and mixes.
             </p>
           </div>
-          <div className="flex gap-0">
-            <input
-              type="email"
-              placeholder="your@email.com"
-              className="w-full rounded-l-full border border-[var(--color-border)] border-r-0 bg-[var(--color-surface-raised)] px-5 py-3 text-sm text-white placeholder-[var(--color-text-faint)] outline-none transition-colors focus:border-[var(--color-accent)] sm:w-64"
-            />
-            <button className="shrink-0 rounded-r-full bg-[var(--color-accent)] px-6 py-3 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80">
-              Join
-            </button>
-          </div>
+          <DemoSignup
+            type="email"
+            placeholder="your@email.com"
+            label="Email address"
+            formClassName="flex gap-0"
+            inputClassName="w-full rounded-l-full border border-[var(--color-border)] border-r-0 bg-[var(--color-surface-raised)] px-5 py-3 text-sm text-white placeholder-[var(--color-text-faint)] outline-none transition-colors focus:border-[var(--color-accent)] sm:w-64"
+            buttonClassName="shrink-0 rounded-r-full bg-[var(--color-accent)] px-6 py-3 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80"
+          />
         </div>
       </div>
 

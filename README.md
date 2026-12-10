@@ -24,7 +24,7 @@ This is version 2. The original was an Express and React 15 app on Heroku; [REVA
 ### Run it locally
 1. `npm install`
 2. Set two environment variables: `DATABASE_URL` (a PostgreSQL connection string) and `NEXTAUTH_SECRET` (any long random string).
-3. `npm run db:push` to create the tables, then `npm run db:seed` to load the sample artists, posts and events, including the demo account.
+3. `npm run db:push` to create the tables, then `npm run db:seed` to load the sample artists, posts and events, including the demo account. `db:seed` empties every table first; `npx tsx prisma/seed-more.ts` adds the rest of the crew, posts and events without touching what is there.
 4. `npm run dev`, then open http://localhost:3000.
 
 ### Tests

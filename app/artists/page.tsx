@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -41,9 +42,10 @@ export default async function ArtistsPage() {
       <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {artists.map((artist) => (
-            <div
+            <Link
               key={artist.id}
-              className="group relative aspect-square cursor-pointer overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)]"
+              href={`/artists/${encodeURIComponent(artist.username)}`}
+              className="group relative block aspect-square overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-raised)]"
             >
               {artist.imageUrl ? (
                 <Image
@@ -82,7 +84,7 @@ export default async function ArtistsPage() {
               <div className="force-white absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 transition-opacity group-hover:opacity-0 sm:can-hover:hidden">
                 <p className="font-[var(--font-heading)] text-[13px] font-bold text-white">{artist.username}</p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
