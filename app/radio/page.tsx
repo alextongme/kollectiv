@@ -5,18 +5,24 @@ import { PageHeader } from "@/components/page-header";
 
 type Tab = "soundcloud" | "youtube";
 
-const soundcloudEpisodes = [
-  { title: "[THE KOLLECTIVE] 011", url: "https://soundcloud.com/suimamusic/the-kollective-011" },
-  { title: "[THE KOLLECTIVE] 010", url: "https://soundcloud.com/suimamusic/the-kollective-010" },
-  { title: "[THE KOLLECTIVE] 009", url: "https://soundcloud.com/suimamusic/the-kollective-009" },
-  { title: "[THE KOLLECTIVE] 008", url: "https://soundcloud.com/suimamusic/kollective-008" },
-  { title: "[THE KOLLECTIVE] 007", url: "https://soundcloud.com/suimamusic/the-kollective-007" },
-  { title: "[THE KOLLECTIVE] 006: SUIMA — Eurodance Mix", url: "https://soundcloud.com/suimamusic/vol-006-suima" },
-  { title: "[THE KOLLECTIVE] 005: WILLY XO — Garage House", url: "https://soundcloud.com/suimamusic/kollective-vol-005" },
-  { title: "[THE KOLLECTIVE] 003: Hayden — Hard House", url: "https://soundcloud.com/suimamusic/the-kollective-003" },
-  { title: "[THE KOLLECTIVE] 002: CØB — Eurodance", url: "https://soundcloud.com/suimamusic/the-kollective-002" },
-  { title: "[THE KOLLECTIVE] 001: SUIMA — Eurodance", url: "https://soundcloud.com/suimamusic/kollective-001" },
+// Newest first. Guest and style as titled on SoundCloud.
+const episodes = [
+  { no: "011", guest: "SØLIDEK", style: "Hardgroove", url: "https://soundcloud.com/suimamusic/the-kollective-011" },
+  { no: "010", guest: "Callum Brown", style: "Hard House", url: "https://soundcloud.com/suimamusic/the-kollective-010" },
+  { no: "009", guest: "INNSANE", style: "Hypertechno", url: "https://soundcloud.com/suimamusic/the-kollective-009" },
+  { no: "008", guest: "SUIMA", style: "Eurodance / Hard House", url: "https://soundcloud.com/suimamusic/kollective-008" },
+  { no: "007", guest: "AR$ALAAN", style: "Eurotrance", url: "https://soundcloud.com/suimamusic/the-kollective-007" },
+  { no: "006", guest: "SUIMA", style: "Eurodance", url: "https://soundcloud.com/suimamusic/vol-006-suima" },
+  { no: "005", guest: "WILLY XO", style: "Garage House", url: "https://soundcloud.com/suimamusic/kollective-vol-005" },
+  { no: "003", guest: "Hayden", style: "Hard House", url: "https://soundcloud.com/suimamusic/the-kollective-003" },
+  { no: "002", guest: "CØB", style: "Eurodance", url: "https://soundcloud.com/suimamusic/the-kollective-002" },
+  { no: "001", guest: "SUIMA", style: "Eurodance", url: "https://soundcloud.com/suimamusic/kollective-001" },
 ];
+
+type Episode = (typeof episodes)[number];
+
+const playerSrc = (ep: Episode, autoPlay: boolean) =>
+  `https://w.soundcloud.com/player/?url=${encodeURIComponent(ep.url)}&color=%23FF3EA5&auto_play=${autoPlay}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
 
 const tabs: { id: Tab; label: string }[] = [
   { id: "soundcloud", label: "SoundCloud" },
@@ -25,6 +31,10 @@ const tabs: { id: Tab; label: string }[] = [
 
 export default function RadioPage() {
   const [tab, setTab] = useState<Tab>("soundcloud");
+  // One player for every episode: a pick loads it there. The page opens on the
+  // newest without playing; after that a pick starts playing straight away.
+  const [current, setCurrent] = useState(episodes[0]);
+  const [autoPlay, setAutoPlay] = useState(false);
 
   return (
     <div className="min-h-[85vh]">
@@ -32,7 +42,7 @@ export default function RadioPage() {
         label="Live from NYC"
         title="Radio"
         intro="A radio show exploring the sounds, culture, and creative energy of New York City. Curated mixes, artist spotlights, and unreleased tracks."
-        aside={`${soundcloudEpisodes.length} episodes`}
+        aside={`${episodes.length} episodes`}
       />
 
       <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8 sm:py-20">
@@ -52,23 +62,52 @@ export default function RadioPage() {
         </div>
 
         {tab === "soundcloud" ? (
-          <ul className="flex flex-col gap-4">
-            {soundcloudEpisodes.map((ep) => (
-              <li key={ep.url} className="overflow-hidden rounded-sm border border-line bg-raised">
-                <iframe
-                  title={ep.title}
-                  width="100%"
-                  height="166"
-                  scrolling="no"
-                  frameBorder="no"
-                  allow="autoplay"
-                  loading="lazy"
-                  src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(ep.url)}&color=%23FF3EA5&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`}
-                  className="block"
-                />
-              </li>
-            ))}
-          </ul>
+          <div>
+            <div className="overflow-hidden rounded-sm border border-line bg-raised">
+              <iframe
+                key={current.url}
+                title={`THE KOLLECTIVE ${current.no}: ${current.guest}`}
+                width="100%"
+                height="166"
+                scrolling="no"
+                frameBorder="no"
+                allow="autoplay; encrypted-media"
+                src={playerSrc(current, autoPlay)}
+                className="block"
+              />
+            </div>
+
+            <ol aria-label="Episodes" className="mt-10 border-t border-line">
+              {episodes.map((ep) => {
+                const onDeck = ep.url === current.url;
+                return (
+                  <li key={ep.url} className="border-b border-line">
+                    <button
+                      onClick={() => {
+                        setCurrent(ep);
+                        setAutoPlay(true);
+                      }}
+                      aria-pressed={onDeck}
+                      className="group flex w-full items-center gap-5 py-4 text-left sm:gap-10 sm:py-5"
+                    >
+                      <span className={`font-wide w-9 shrink-0 text-[13px] font-extrabold tabular-nums sm:w-12 sm:text-[15px] ${onDeck ? "text-accent" : "text-faint"}`}>
+                        {ep.no}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="font-wide block text-lg font-black uppercase leading-tight text-paper decoration-accent decoration-2 underline-offset-4 [overflow-wrap:anywhere] group-hocus:underline sm:text-2xl">
+                          {ep.guest}
+                        </span>
+                        <span className="mt-1 block text-[14px] text-muted">{ep.style}</span>
+                      </span>
+                      <span className={`font-wide shrink-0 text-[11px] font-bold uppercase tracking-wider ${onDeck ? "text-accent" : "text-faint"}`}>
+                        {onDeck ? "On deck" : "Play"}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         ) : (
           <div className="overflow-hidden rounded-sm border border-line bg-raised">
             <iframe
