@@ -1,7 +1,8 @@
-import { formatEventDate } from "@/lib/events";
+import { eventDateParts } from "@/lib/events";
 
-// The "Past" tag, date and venue above an event's title. Renders nothing for
-// an event with neither a date nor a venue.
+// The "Past" tag, start time and venue above an event's title. The date itself
+// is on the card's ticket stub. Renders nothing for an event with neither a
+// date nor a venue.
 export function EventMeta({
   date,
   venue,
@@ -21,12 +22,7 @@ export function EventMeta({
         </span>
       )}
       {date && (
-        <time
-          dateTime={new Date(date).toISOString()}
-          className={past ? "text-faint" : "text-accent"}
-        >
-          {formatEventDate(date)}
-        </time>
+        <span className={past ? "text-faint" : "text-paper"}>{eventDateParts(date).time}</span>
       )}
       {venue && <span className="text-muted">{venue}</span>}
     </div>
