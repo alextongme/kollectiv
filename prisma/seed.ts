@@ -19,7 +19,7 @@ async function main() {
       firstName: "Demo",
       lastName: "User",
       bio: "A demo account for exploring THE KOLLECTIVE.",
-      email: "demo@THE KOLLECTIVE.nyc",
+      email: "demo@thekollective.nyc",
     },
   });
 
