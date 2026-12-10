@@ -1,4 +1,4 @@
-# the kollectiv
+# the kollective
 
 [![CI](https://github.com/alextongme/kollectiv/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/alextongme/kollectiv/actions/workflows/ci.yml)
 
@@ -6,7 +6,7 @@
 
 Click **Login**, then **Try Demo**, to sign in as the demo artist and write, edit or delete posts. Each visitor gets a private copy of the demo account: what you write, edit or delete is seen only by you, and it is cleared after 24 hours. Everyone else sees the original sample data.
 
-![The kollectiv home page: the latest blog post as a full-width hero under the site navigation](./media/screenshot.jpg)
+![The kollective home page: the latest blog post as a full-width hero under the site navigation](./media/screenshot.jpg)
 
 ## Concept
 For some time now, I've been wanting to start a musical collective/brand of NYC DJs/Music Producers with a common interest in sharing their work and throwing recurring events in the NYC area. Just great music, a thriving community, and the chance for local artists to share their work/gigs with local music lovers desperate to find new music. In addition to sharing their work/gigs, I also wanted to allow each artist to have their own personal blog which would feed into a larger blog for the entire website which could be about almost anything but primarily focus on music, whether they be album reviews, artist recommendations, reviews of the vast collection of venues in NYC, djing tips, production tips, anything related to music!!!
