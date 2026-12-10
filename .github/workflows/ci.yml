@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # postinstall runs `prisma generate`, which needs no DATABASE_URL.
+      - run: npm ci
+      - name: Tests
+        run: npm test
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
