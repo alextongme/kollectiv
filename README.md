@@ -1,5 +1,7 @@
 # the kollectiv
 
+[![CI](https://github.com/alextongme/kollectiv/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/alextongme/kollectiv/actions/workflows/ci.yml)
+
 **Live demo: https://kollectiv-iota.vercel.app/**
 
 Click **Login**, then **Try Demo**, to sign in as the demo artist and write, edit or delete posts. The demo runs on free hosting and is shared, so posts others leave may show up.
@@ -22,6 +24,11 @@ This is version 2. The original was an Express and React 15 app on Heroku; [REVA
 2. Set two environment variables: `DATABASE_URL` (a PostgreSQL connection string) and `NEXTAUTH_SECRET` (any long random string).
 3. `npm run db:push` to create the tables, then `npm run db:seed` to load the sample artists, posts and events, including the demo account.
 4. `npm run dev`, then open http://localhost:3000.
+
+### Tests
+`npm test` runs the test suite with Node's built-in test runner. It needs no database and no environment variables, because the Prisma client is replaced with a fake.
+
+The tests cover login (the password check and what goes into the session token), that every route which needs a login answers 401 without one, and which fields the API routes read and write. CI runs the tests, a type check and a production build on every push and pull request.
 
 ## The original plan
 The sections below are the original project plan, kept as written.
