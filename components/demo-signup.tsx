@@ -8,11 +8,14 @@ export function DemoSignup({
   type,
   placeholder,
   label,
+  variant = "primary",
   className = "",
 }: {
   type: "email" | "tel";
   placeholder: string;
   label: string;
+  /** "secondary" outlines the button, for screens that already have their one accent button. */
+  variant?: "primary" | "secondary";
   className?: string;
 }) {
   const [notice, setNotice] = useState(false);
@@ -37,7 +40,11 @@ export function DemoSignup({
         />
         <button
           type="submit"
-          className="font-wide shrink-0 rounded-r-sm bg-accent px-6 py-3 text-[12px] font-extrabold uppercase tracking-wider text-ink transition-colors hocus:bg-accent-hover"
+          className={`font-wide shrink-0 rounded-r-sm px-6 py-3 text-[12px] font-extrabold uppercase tracking-wider transition-colors ${
+            variant === "secondary"
+              ? "border border-line text-paper hocus:border-paper"
+              : "bg-accent text-ink hocus:bg-accent-hover"
+          }`}
         >
           Join
         </button>
