@@ -9,6 +9,9 @@ import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
+const backLink =
+  "font-wide -ml-1 inline-flex min-h-10 items-center gap-2 px-1 text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hocus:text-paper";
+
 export default async function BlogPostPage({
   params,
 }: {
@@ -27,65 +30,61 @@ export default async function BlogPostPage({
 
   return (
     <article>
-      {/* Hero image */}
       {post.imageUrl && (
-        <div className="relative h-[50vh] w-full overflow-hidden sm:h-[65vh]">
+        <div className="relative h-[45vh] w-full overflow-hidden sm:h-[60vh]">
           <Image
             src={post.imageUrl}
-            alt={post.title || "Blog post"}
+            alt=""
             fill
             className="object-cover"
             sizes="100vw"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-[var(--color-surface)]/20 to-transparent" />
+          {/* Fades the photo into the page where the title overlaps it */}
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
         </div>
       )}
 
-      {/* Content */}
       <div className="mx-auto max-w-3xl px-5 sm:px-8">
-        <div className={post.imageUrl ? "-mt-24 relative z-10" : "pt-16 sm:pt-24"}>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
-          >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+        <div className={post.imageUrl ? "relative z-10 -mt-24" : "pt-12 sm:pt-20"}>
+          <Link href="/" className={backLink}>
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
             Back
           </Link>
 
-          {/* Meta */}
-          <div className="mt-8 flex items-center gap-3 text-[14px] text-[var(--color-text-muted)]">
-            {post.artist && <span className="font-medium">{post.artist.username}</span>}
-            <span className="h-4 w-px bg-[var(--color-border)]" />
-            <span>{new Date(post.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</span>
-          </div>
+          <p className="font-wide mt-8 text-[11px] font-bold uppercase tracking-wider text-faint">
+            {post.artist && (
+              <>
+                <Link
+                  href={`/artists/${encodeURIComponent(post.artist.username)}`}
+                  className="text-muted transition-colors hocus:text-paper"
+                >
+                  {post.artist.username}
+                </Link>
+                <span aria-hidden="true"> · </span>
+              </>
+            )}
+            <time dateTime={new Date(post.createdAt).toISOString()}>
+              {new Date(post.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+            </time>
+          </p>
 
-          {/* Title */}
-          <h1 className="mt-6 font-[var(--font-heading)] text-4xl font-bold leading-[1.15] text-white sm:text-5xl md:text-6xl">
+          <h1 className="mt-4 font-heading text-4xl font-extrabold leading-[1.08] text-paper sm:text-5xl md:text-6xl">
             {post.title}
           </h1>
 
           {post.subtitle && (
-            <p className="mt-4 text-lg text-[var(--color-text-muted)] sm:text-xl">
-              {post.subtitle}
-            </p>
+            <p className="mt-5 text-lg leading-relaxed text-muted sm:text-xl">{post.subtitle}</p>
           )}
 
-          <div className="mt-8 h-px w-16 bg-[var(--color-accent)]" />
-
-          {/* Body */}
-          <div className="mt-10 whitespace-pre-line text-[16px] leading-[1.9] text-[var(--color-text-muted)] sm:text-[17px]">
+          <div className="mt-10 border-t border-line pt-10 whitespace-pre-line text-[17px] leading-[1.85] text-paper/85 sm:text-[18px]">
             {post.content}
           </div>
 
-          {/* Bottom nav */}
-          <div className="mt-16 mb-24 border-t border-[var(--color-border)] pt-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
-              All Posts
+          <div className="mt-16 mb-24 border-t border-line pt-8">
+            <Link href="/" className={backLink}>
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+              All posts
             </Link>
           </div>
         </div>

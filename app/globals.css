@@ -1,51 +1,51 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-@custom-variant can-hover (@media (hover: hover));
+/* Hover only where there is a mouse, and the same look on keyboard focus. */
+@custom-variant hocus {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+  &:focus-visible {
+    @slot;
+  }
+}
 
+/* Riso flyer: black ink, off-white stock, one fluorescent spot colour. */
 @theme {
-  --font-mono: "Inconsolata", "SF Mono", "Fira Code", ui-monospace, monospace;
-  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-brand: "Signerica_Thin", cursive;
+  --color-ink: #0b0b0c;
+  --color-raised: #141415;
+  --color-overlay: #1c1c1e;
+  --color-line: #26262a;
+  --color-paper: #edeae3;
+  --color-muted: #a8a49b;
+  --color-faint: #807d75;
+  --color-accent: #ff3ea5;
+  --color-accent-hover: #ff66b8;
+  --color-danger: #ff6b5e;
 
-  --color-accent: #CDFF50;
-  --color-accent-hover: #d8ff70;
-  --color-surface: #0A0A0A;
-  --color-surface-raised: #131313;
-  --color-surface-overlay: #1a1a1a;
-  --color-border: #222222;
-  --color-text: #e0e0e0;
-  --color-text-muted: #888888;
-  --color-text-faint: #555555;
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
-@font-face {
-  font-family: "Signerica_Thin";
-  src: url("/fonts/Signerica_Thin.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), "Arial Black", ui-sans-serif, sans-serif;
 }
 
-/* Light mode variable overrides */
-:root:not(.dark) {
-  --color-accent: #8BC200;
-  --color-accent-hover: #7ab000;
-  --color-surface: #f8f8f8;
-  --color-surface-raised: #ffffff;
-  --color-surface-overlay: #f0f0f0;
-  --color-border: #e0e0e0;
-  --color-text: #1a1a1a;
-  --color-text-muted: #555555;
-  --color-text-faint: #999999;
+/* Archivo at its widest: lineup-poster caps for titles, nav and labels. */
+@utility font-wide {
+  font-family: var(--font-heading);
+  font-variation-settings: "wdth" 125;
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    @apply antialiased;
-    background-color: var(--color-surface);
-    color: var(--color-text);
+    @apply bg-ink font-sans text-paper antialiased;
   }
 
   button, a, [role="button"] {
@@ -54,96 +54,25 @@
 
   ::selection {
     background-color: var(--color-accent);
-    color: #0A0A0A;
+    color: var(--color-ink);
   }
 
+  /* One focus ring, on everything. */
+  :focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 2px;
+  }
+
+  /* Form fields instead get an accent border and a soft ring. */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(255, 62, 165, 0.22);
+  }
 }
 
-/* Light mode: override hardcoded white/black Tailwind utilities */
-/* Skip elements inside .force-white (overlays on dark images) */
-html:not(.dark) :not(.force-white) > .text-white { color: #1a1a1a !important; }
-html:not(.dark) :not(.force-white) > .hover\:text-white:hover { color: #1a1a1a !important; }
-html:not(.dark) .group:hover :not(.force-white) > .group-hover\:text-white { color: #1a1a1a !important; }
-html:not(.dark) .force-white .text-white { color: #ffffff !important; }
-html:not(.dark) .text-white\/70 { color: rgba(26, 26, 26, 0.7) !important; }
-html:not(.dark) .text-white\/60 { color: rgba(26, 26, 26, 0.6) !important; }
-html:not(.dark) .text-white\/50 { color: rgba(26, 26, 26, 0.5) !important; }
-html:not(.dark) .text-white\/40 { color: rgba(26, 26, 26, 0.4) !important; }
-html:not(.dark) .text-white\/20 { color: rgba(26, 26, 26, 0.2) !important; }
-html:not(.dark) .bg-black\/80 { background-color: rgba(248, 248, 248, 0.9) !important; }
-html:not(.dark) .bg-black\/60 { background-color: rgba(248, 248, 248, 0.7) !important; }
-html:not(.dark) .from-black\/80 { --tw-gradient-from: rgba(248, 248, 248, 0.8) !important; }
-html:not(.dark) .from-black\/60 { --tw-gradient-from: rgba(248, 248, 248, 0.6) !important; }
-html:not(.dark) .bg-white { background-color: #ffffff !important; }
-html:not(.dark) .bg-white\/5 { background-color: rgba(0, 0, 0, 0.03) !important; }
-html:not(.dark) .border-white\/5 { border-color: rgba(0, 0, 0, 0.08) !important; }
-html:not(.dark) .border-white\/20 { border-color: rgba(0, 0, 0, 0.1) !important; }
-html:not(.dark) .border-white\/30 { border-color: rgba(0, 0, 0, 0.15) !important; }
-html:not(.dark) .hover\:border-white\/30:hover { border-color: rgba(0, 0, 0, 0.15) !important; }
-
-/* ===== ANIMATIONS ===== */
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slide-in-right {
-  from { opacity: 0; transform: translateX(24px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.animate-fade-up {
-  animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-fade-in {
-  animation: fade-in 0.4s ease-out both;
-}
-
-.animate-slide-right {
-  animation: slide-in-right 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-ticker {
-  animation: ticker 25s linear infinite;
-}
-
-/* ===== STAGGER DELAYS ===== */
-.delay-1 { animation-delay: 0.08s; }
-.delay-2 { animation-delay: 0.16s; }
-.delay-3 { animation-delay: 0.24s; }
-.delay-4 { animation-delay: 0.32s; }
-.delay-5 { animation-delay: 0.4s; }
-
-/* ===== HORIZONTAL SCROLL ===== */
-.scroll-row {
-  display: flex;
-  gap: 1px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.scroll-row::-webkit-scrollbar { display: none; }
-.scroll-row > * { scroll-snap-align: start; flex-shrink: 0; }
-
-/* ===== SCROLLBAR ===== */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--color-surface); }
-::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-accent); }
-
-/* ===== PHONE FORM FIELDS ===== */
 /* iOS Safari zooms the page when a focused field's text is under 16px
    (phones in landscape are wider than 767px, hence the pointer query).
    Unlayered, so it beats the text-sm utility on the fields. */
@@ -151,5 +80,18 @@ html:not(.dark) .hover\:border-white\/30:hover { border-color: rgba(0, 0, 0, 0.1
   input, textarea, select { font-size: 16px; }
 }
 
-/* ===== MOBILE MENU ===== */
 .mobile-menu-open { overflow: hidden; }
+
+/* The login dialog: the only thing that floats. */
+dialog.login::backdrop {
+  background: rgba(11, 11, 12, 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

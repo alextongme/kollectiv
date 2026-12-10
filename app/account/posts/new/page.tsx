@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { btnPrimary, field, label } from "@/lib/ui";
 
 export default function NewPostPage() {
   const router = useRouter();
@@ -29,27 +30,24 @@ export default function NewPostPage() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5 sm:p-8">
-      <Input name="title" placeholder="Title" />
-      <Input name="subtitle" placeholder="Subtitle" />
-      <textarea
-        name="content"
-        placeholder="Content"
-        rows={8}
-        required
-        className="w-full resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
-      />
-      <Input name="imageUrl" placeholder="Image URL" />
+      <Input name="title" text="Title" />
+      <Input name="subtitle" text="Subtitle" />
+      <div>
+        <label htmlFor="post-content" className={label}>Content</label>
+        <textarea id="post-content" name="content" rows={8} required className={`${field} resize-y`} />
+      </div>
+      <Input name="imageUrl" text="Image URL (optional)" />
       {error && (
-        <p role="alert" className="text-[13px] leading-snug text-[var(--color-text-muted)]">
+        <p role="alert" className="text-[13px] leading-snug text-danger">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={saving}
-        className="self-start rounded-full bg-[var(--color-accent)] px-6 py-2.5 font-[var(--font-heading)] text-[13px] font-bold tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80 disabled:opacity-50"
+        className={`${btnPrimary} self-start`}
       >
-        {saving ? "Publishing..." : "Publish"}
+        {saving ? "Publishing…" : "Publish"}
       </button>
     </form>
   );
@@ -61,13 +59,11 @@ async function errorFrom(res: Response) {
   return body?.error ? `Not saved: ${body.error}.` : "Not saved. Please try again.";
 }
 
-function Input({ name, placeholder }: { name: string; placeholder: string }) {
+function Input({ name, text }: { name: string; text: string }) {
   return (
-    <input
-      name={name}
-      placeholder={placeholder}
-      required={name !== "imageUrl"}
-      className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
-    />
+    <div>
+      <label htmlFor={`post-${name}`} className={label}>{text}</label>
+      <input id={`post-${name}`} name={name} required={name !== "imageUrl"} className={field} />
+    </div>
   );
 }

@@ -1,24 +1,19 @@
 import type { Metadata } from "next";
-import { Inconsolata, Inter, Space_Grotesk } from "next/font/google";
+import { Archivo, Inter } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { AuthProvider } from "@/components/auth-provider";
-import { ThemeProvider } from "@/components/theme-provider";
 
-const inconsolata = Inconsolata({
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-mono",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-sans",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-heading",
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
@@ -33,18 +28,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inconsolata.variable} ${inter.variable} ${spaceGrotesk.variable} dark`} suppressHydrationWarning>
-      <body className="font-[var(--font-sans)]">
-        <ThemeProvider>
-          <AuthProvider>
-            <div className="flex min-h-screen flex-col">
-              <Navbar />
-              <main className="flex-1">{children}</main>
-              <Footer />
-            </div>
-
-          </AuthProvider>
-        </ThemeProvider>
+    <html lang="en" className={`${archivo.variable} ${inter.variable}`}>
+      <body>
+        <AuthProvider>
+          <div className="flex min-h-screen flex-col">
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
+        </AuthProvider>
       </body>
     </html>
   );

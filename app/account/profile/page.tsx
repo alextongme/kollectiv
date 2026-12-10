@@ -2,6 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
+import { btnPrimary, field, label } from "@/lib/ui";
 
 interface Profile {
   firstName: string;
@@ -50,7 +51,7 @@ export default function ProfilePage() {
   if (!profile) {
     return (
       <div className="flex h-full items-center justify-center p-8">
-        <p className="text-[var(--color-text-muted)]">Loading profile...</p>
+        <p role="status" className="text-muted">Loading profile…</p>
       </div>
     );
   }
@@ -62,8 +63,8 @@ export default function ProfilePage() {
   return (
     <div className="flex flex-col gap-5 p-5 sm:p-8">
       <div>
-        <Label>Username</Label>
-        <p className="text-lg font-semibold text-white">{profile.username}</p>
+        <p className={label}>Username</p>
+        <p className="font-wide text-lg font-black uppercase text-paper">{profile.username}</p>
       </div>
 
       <Field label="First Name" value={profile.firstName || ""} onChange={(v) => update("firstName", v)} />
@@ -71,54 +72,44 @@ export default function ProfilePage() {
       <Field label="Email" value={profile.email || ""} onChange={(v) => update("email", v)} />
 
       <div>
-        <Label>Bio</Label>
+        <label htmlFor="profile-bio" className={label}>Bio</label>
         <textarea
+          id="profile-bio"
           value={profile.bio || ""}
           onChange={(e) => update("bio", e.target.value)}
           rows={4}
-          className="w-full max-w-lg resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[var(--color-accent)]"
+          className={`${field} max-w-lg resize-y`}
         />
       </div>
 
       <Field label="Image URL" value={profile.imageUrl || ""} onChange={(v) => update("imageUrl", v)} />
 
       {error && (
-        <p role="alert" className="text-[13px] leading-snug text-[var(--color-text-muted)]">
+        <p role="alert" className="text-[13px] leading-snug text-danger">
           {error}
         </p>
       )}
-      <p className="text-[13px] text-[var(--color-text-faint)]">
+      <p className="text-[13px] text-faint">
         Member since {new Date(profile.createdAt).toLocaleDateString()}
       </p>
 
       <button
         onClick={handleSave}
         disabled={saving}
-        className="self-start rounded-full bg-[var(--color-accent)] px-6 py-2.5 font-[var(--font-heading)] text-[13px] font-bold tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80 disabled:opacity-50"
+        className={`${btnPrimary} self-start`}
       >
-        {saving ? "Saving..." : saved ? "Saved!" : "Update"}
+        {saving ? "Saving…" : saved ? "Saved" : "Update"}
       </button>
     </div>
   );
 }
 
-function Label({ children }: { children: React.ReactNode }) {
-  return (
-    <label className="mb-1.5 block font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-      {children}
-    </label>
-  );
-}
-
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function Field({ label: text, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const id = `profile-${text.toLowerCase().replace(/\W+/g, "-")}`;
   return (
     <div>
-      <Label>{label}</Label>
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full max-w-md rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-sm text-white outline-none transition-colors focus:border-[var(--color-accent)]"
-      />
+      <label htmlFor={id} className={label}>{text}</label>
+      <input id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${field} max-w-md`} />
     </div>
   );
 }
