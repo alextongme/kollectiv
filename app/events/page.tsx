@@ -44,7 +44,7 @@ export default async function EventsPage() {
                       <p className="font-wide mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">
                         Guest list
                       </p>
-                      <DemoSignup type="tel" placeholder="Your number" label="Phone number for the guest list" />
+                      <DemoSignup type="tel" placeholder="Your number" label="Phone number for the guest list" variant="secondary" />
                     </div>
                   </EventCard>
                 ))}
