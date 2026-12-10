@@ -36,7 +36,7 @@ export default function AccountLayout({
 
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-12 sm:px-8 md:flex-row">
-      <aside className="flex shrink-0 gap-2 overflow-x-auto md:w-48 md:flex-col">
+      <aside className="flex shrink-0 flex-wrap gap-2 md:w-48 md:flex-col">
         {links.map((link) => (
           <Link
             key={link.href}

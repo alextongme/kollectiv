@@ -78,8 +78,8 @@ export default async function ArtistsPage() {
                 )}
               </div>
 
-              {/* Always-visible name on mobile */}
-              <div className="force-white absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 transition-opacity group-hover:opacity-0 sm:hidden">
+              {/* Always-visible name on phones and touch screens (no hover) */}
+              <div className="force-white absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 transition-opacity group-hover:opacity-0 sm:can-hover:hidden">
                 <p className="font-[var(--font-heading)] text-[13px] font-bold text-white">{artist.username}</p>
               </div>
             </div>

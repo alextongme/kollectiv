@@ -54,7 +54,7 @@ export function Navbar() {
     <>
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
+          scrolled || mobileOpen
             ? "bg-[var(--color-surface)]/95 backdrop-blur-lg border-b border-[var(--color-border)]"
             : "bg-transparent"
         }`}
@@ -68,7 +68,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -144,11 +144,11 @@ export function Navbar() {
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileOpen((v) => !v)}
-            className="relative z-10 flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"
+            className="relative z-10 flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
             aria-label="Menu"
           >
-            <span className={`block h-[2px] w-6 bg-white transition-all duration-300 ${mobileOpen ? "translate-y-[4px] rotate-45" : ""}`} />
-            <span className={`block h-[2px] w-6 bg-white transition-all duration-300 ${mobileOpen ? "-translate-y-[2px] -rotate-45" : ""}`} />
+            <span className={`block h-[2px] w-6 bg-[var(--color-text)] transition-all duration-300 ${mobileOpen ? "translate-y-[4px] rotate-45" : ""}`} />
+            <span className={`block h-[2px] w-6 bg-[var(--color-text)] transition-all duration-300 ${mobileOpen ? "-translate-y-[2px] -rotate-45" : ""}`} />
           </button>
         </div>
 
@@ -174,9 +174,9 @@ export function Navbar() {
 
       {/* Mobile fullscreen menu */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-[var(--color-surface)]">
-          <div className="h-16" />
-          <div className="flex flex-1 flex-col items-start justify-center px-8">
+        <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[var(--color-surface)] lg:hidden">
+          <div className="h-16 shrink-0" />
+          <div className="my-auto flex flex-col items-start px-8 py-8">
             {navLinks.map((link, i) => (
               <Link
                 key={link.href}
@@ -200,33 +200,33 @@ export function Navbar() {
               </Link>
             )}
 
-            <div className="animate-fade-in mt-12 flex items-center gap-5" style={{ animationDelay: "0.4s" }}>
-              <a href="https://github.com/alextongme" target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-muted)] hover:text-white" aria-label="GitHub">
+            <div className="animate-fade-in -ml-2.5 mt-10 flex items-center" style={{ animationDelay: "0.4s" }}>
+              <a href="https://github.com/alextongme" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center text-[var(--color-text-muted)] hover:text-white" aria-label="GitHub">
                 <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
               </a>
-              <a href="https://open.spotify.com/artist/4lBI0UKOxwdfOk4iORLmBP" target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-muted)] hover:text-white" aria-label="Spotify">
+              <a href="https://open.spotify.com/artist/4lBI0UKOxwdfOk4iORLmBP" target="_blank" rel="noopener noreferrer" className="flex h-10 w-10 items-center justify-center text-[var(--color-text-muted)] hover:text-white" aria-label="Spotify">
                 <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
               </a>
               <button
                 onClick={() => { setShowPlayer((v) => !v); setMobileOpen(false); }}
-                className="text-[var(--color-text-muted)] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center text-[var(--color-text-muted)] hover:text-white"
                 aria-label="SoundCloud"
               >
                 <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
               </button>
             </div>
 
-            <div className="animate-fade-in mt-8 flex items-center gap-4" style={{ animationDelay: "0.5s" }}>
+            <div className="animate-fade-in mt-4 flex items-center gap-4" style={{ animationDelay: "0.5s" }}>
               <button
                 onClick={toggle}
-                className="font-[var(--font-heading)] text-[13px] uppercase tracking-wide text-[var(--color-text-muted)] hover:text-white"
+                className="py-2.5 font-[var(--font-heading)] text-[13px] uppercase tracking-wide text-[var(--color-text-muted)] hover:text-white"
               >
                 {theme === "dark" ? "Light Mode" : "Dark Mode"}
               </button>
               <span className="text-[var(--color-border)]">|</span>
               <button
                 onClick={() => { session ? signOut() : setShowLogin(true); setMobileOpen(false); }}
-                className="font-[var(--font-heading)] text-[13px] uppercase tracking-wide text-[var(--color-text-muted)] hover:text-white"
+                className="py-2.5 font-[var(--font-heading)] text-[13px] uppercase tracking-wide text-[var(--color-text-muted)] hover:text-white"
               >
                 {session ? "Logout" : "Login"}
               </button>
@@ -237,65 +237,68 @@ export function Navbar() {
 
       {/* Login overlay */}
       {showLogin && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center px-5">
+        <div className="fixed inset-0 z-[100] overflow-y-auto">
           <div
-            className="absolute inset-0 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 bg-black/80 backdrop-blur-md"
             onClick={() => setShowLogin(false)}
           />
-          <div className="relative w-full max-w-sm rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-10 shadow-2xl">
-            <button
-              onClick={() => setShowLogin(false)}
-              className="absolute right-4 top-4 text-[var(--color-text-faint)] transition-colors hover:text-white"
-            >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-            <h2 className="mb-8 font-[var(--font-heading)] text-lg font-bold uppercase tracking-wide text-white">
-              Sign In
-            </h2>
-            <form onSubmit={handleLogin} className="flex flex-col gap-5">
-              <input
-                type="text"
-                placeholder="Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white placeholder-[var(--color-text-faint)] outline-none transition-colors focus:border-[var(--color-accent)]"
-              />
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white placeholder-[var(--color-text-faint)] outline-none transition-colors focus:border-[var(--color-accent)]"
-              />
+          <div className="pointer-events-none relative flex min-h-full items-center justify-center px-5 py-6">
+            <div className="pointer-events-auto relative w-full max-w-sm rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-6 shadow-2xl sm:p-10">
               <button
-                type="submit"
-                disabled={loading}
-                className="mt-2 rounded-full bg-[var(--color-accent)] py-3 font-[var(--font-heading)] text-sm font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80 disabled:opacity-50"
+                onClick={() => setShowLogin(false)}
+                className="absolute right-1.5 top-1.5 flex h-10 w-10 items-center justify-center text-[var(--color-text-faint)] transition-colors hover:text-white"
+                aria-label="Close"
               >
-                {loading ? "..." : "Enter"}
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
+              <h2 className="mb-8 font-[var(--font-heading)] text-lg font-bold uppercase tracking-wide text-white">
+                Sign In
+              </h2>
+              <form onSubmit={handleLogin} className="flex flex-col gap-5">
+                <input
+                  type="text"
+                  placeholder="Username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white placeholder-[var(--color-text-faint)] outline-none transition-colors focus:border-[var(--color-accent)]"
+                />
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-white placeholder-[var(--color-text-faint)] outline-none transition-colors focus:border-[var(--color-accent)]"
+                />
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="mt-2 rounded-full bg-[var(--color-accent)] py-3 font-[var(--font-heading)] text-sm font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80 disabled:opacity-50"
+                >
+                  {loading ? "..." : "Enter"}
+                </button>
 
-              <div className="relative flex items-center gap-3 pt-2">
-                <div className="h-px flex-1 bg-[var(--color-border)]" />
-                <span className="text-[12px] text-[var(--color-text-faint)]">or</span>
-                <div className="h-px flex-1 bg-[var(--color-border)]" />
-              </div>
+                <div className="relative flex items-center gap-3 pt-2">
+                  <div className="h-px flex-1 bg-[var(--color-border)]" />
+                  <span className="text-[12px] text-[var(--color-text-faint)]">or</span>
+                  <div className="h-px flex-1 bg-[var(--color-border)]" />
+                </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setUsername("demo");
-                  setPassword("demo123");
-                  setTimeout(() => {
-                    signIn("credentials", { username: "demo", password: "demo123", redirect: false })
-                      .then(() => { setShowLogin(false); setUsername(""); setPassword(""); });
-                  }, 0);
-                }}
-                className="rounded-full border border-[var(--color-border)] py-3 font-[var(--font-heading)] text-sm font-bold uppercase tracking-wide text-[var(--color-text-muted)] transition-all hover:border-[var(--color-accent)] hover:text-white"
-              >
-                Try Demo
-              </button>
-            </form>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUsername("demo");
+                    setPassword("demo123");
+                    setTimeout(() => {
+                      signIn("credentials", { username: "demo", password: "demo123", redirect: false })
+                        .then(() => { setShowLogin(false); setUsername(""); setPassword(""); });
+                    }, 0);
+                  }}
+                  className="rounded-full border border-[var(--color-border)] py-3 font-[var(--font-heading)] text-sm font-bold uppercase tracking-wide text-[var(--color-text-muted)] transition-all hover:border-[var(--color-accent)] hover:text-white"
+                >
+                  Try Demo
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       )}

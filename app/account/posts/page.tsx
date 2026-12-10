@@ -47,7 +47,7 @@ export default function AccountPostsPage() {
       {posts.map((post) => (
         <div
           key={post.id}
-          className="flex flex-col gap-3 border-b border-[var(--color-border)] p-8 transition-colors hover:bg-[var(--color-surface-overlay)]"
+          className="flex flex-col gap-3 border-b border-[var(--color-border)] p-5 transition-colors sm:p-8 hover:bg-[var(--color-surface-overlay)]"
         >
           <p className="font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
             {new Date(post.createdAt).toLocaleDateString()}
@@ -57,13 +57,13 @@ export default function AccountPostsPage() {
           <div className="mt-2 flex gap-3">
             <Link
               href={`/account/posts/${post.id}/edit`}
-              className="rounded-full bg-[var(--color-accent)] px-5 py-2 font-[var(--font-heading)] text-[12px] font-bold tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80"
+              className="rounded-full bg-[var(--color-accent)] px-5 py-2.5 font-[var(--font-heading)] sm:py-2 text-[12px] font-bold tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80"
             >
               Edit
             </Link>
             <button
               onClick={() => deletePost(post.id)}
-              className="rounded-full border border-red-500/30 px-5 py-2 font-[var(--font-heading)] text-[12px] font-bold tracking-wide text-red-400 transition-all hover:bg-red-500 hover:text-white"
+              className="rounded-full border border-red-500/30 px-5 py-2.5 font-[var(--font-heading)] sm:py-2 text-[12px] font-bold tracking-wide text-red-400 transition-all hover:bg-red-500 hover:text-white"
             >
               Delete
             </button>

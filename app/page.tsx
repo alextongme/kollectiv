@@ -17,7 +17,7 @@ export default async function BlogPage() {
       {/* Hero post */}
       {hero && (
         <Link href={`/blog/${hero.id}`} className="group relative block">
-          <div className="relative h-[70vh] w-full overflow-hidden sm:h-[80vh]">
+          <div className="relative flex min-h-[70vh] w-full items-end overflow-hidden sm:min-h-[80vh]">
             {hero.imageUrl && (
               <Image
                 src={hero.imageUrl}
@@ -30,8 +30,8 @@ export default async function BlogPage() {
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-[var(--color-surface)]/50 to-transparent" />
 
-            <div className="force-white absolute inset-0 flex items-end">
-              <div className="w-full px-5 pb-12 sm:px-8 md:max-w-4xl md:px-16 md:pb-20">
+            <div className="force-white relative w-full">
+              <div className="w-full px-5 pb-12 pt-16 sm:px-8 md:max-w-4xl md:px-16 md:pb-20">
                 <span className="animate-fade-up inline-block rounded-full bg-[var(--color-accent)] px-3 py-1 font-[var(--font-heading)] text-[12px] font-bold uppercase tracking-wide text-[var(--color-surface)]">
                   Latest
                 </span>

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant can-hover (@media (hover: hover));
 
 @theme {
   --font-mono: "Inconsolata", "SF Mono", "Fira Code", ui-monospace, monospace;
@@ -141,6 +142,14 @@ html:not(.dark) .hover\:border-white\/30:hover { border-color: rgba(0, 0, 0, 0.1
 ::-webkit-scrollbar-track { background: var(--color-surface); }
 ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-accent); }
+
+/* ===== PHONE FORM FIELDS ===== */
+/* iOS Safari zooms the page when a focused field's text is under 16px
+   (phones in landscape are wider than 767px, hence the pointer query).
+   Unlayered, so it beats the text-sm utility on the fields. */
+@media (max-width: 767px), (pointer: coarse) {
+  input, textarea, select { font-size: 16px; }
+}
 
 /* ===== MOBILE MENU ===== */
 .mobile-menu-open { overflow: hidden; }

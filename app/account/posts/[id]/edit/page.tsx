@@ -50,7 +50,7 @@ export default function EditPostPage({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-8">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5 sm:p-8">
       <Link
         href="/account/posts"
         className="self-start text-sm text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
