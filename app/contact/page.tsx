@@ -3,22 +3,9 @@
 import { useState } from "react";
 
 export default function ContactPage() {
-  const [sent, setSent] = useState(false);
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form));
-
-    await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
-
-    setSent(true);
-    form.reset();
-  }
+  // There is no mailbox behind this portfolio demo. Send answers with that,
+  // so no visitor leaves thinking their message went anywhere.
+  const [notice, setNotice] = useState(false);
 
   return (
     <div className="min-h-[85vh]">
@@ -68,69 +55,70 @@ export default function ContactPage() {
 
           {/* Right — form */}
           <div className="flex flex-col justify-center">
-            {sent ? (
-              <div className="rounded-xl border border-[var(--color-accent)]/20 bg-[var(--color-accent)]/5 p-8 sm:p-10">
-                <p className="font-[var(--font-heading)] text-lg font-bold uppercase tracking-wide text-[var(--color-accent)]">
-                  Message Sent
-                </p>
-                <p className="mt-3 text-lg text-white">
-                  Thanks for reaching out. We&apos;ll get back to you soon.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                      First Name
-                    </label>
-                    <input
-                      name="firstName"
-                      required
-                      className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                      Last Name
-                    </label>
-                    <input
-                      name="lastName"
-                      required
-                      className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
-                    />
-                  </div>
-                </div>
+            <form
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                setNotice(true);
+              }}
+              className="flex flex-col gap-5"
+            >
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                    Email
+                    First Name
                   </label>
                   <input
-                    name="email"
-                    type="email"
+                    name="firstName"
                     required
                     className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
                   />
                 </div>
                 <div>
                   <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
-                    Message
+                    Last Name
                   </label>
-                  <textarea
-                    name="message"
+                  <input
+                    name="lastName"
                     required
-                    rows={6}
-                    className="w-full resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
+                    className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="self-start rounded-full bg-[var(--color-accent)] px-8 py-3 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80"
-                >
-                  Send Message
-                </button>
-              </form>
-            )}
+              </div>
+              <div>
+                <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
+                  Email
+                </label>
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
+                />
+              </div>
+              <div>
+                <label className="mb-2 block font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-text-faint)]">
+                  Message
+                </label>
+                <textarea
+                  name="message"
+                  required
+                  rows={6}
+                  className="w-full resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-[var(--color-text-faint)] focus:border-[var(--color-accent)]"
+                />
+              </div>
+              <button
+                type="submit"
+                className="self-start rounded-full bg-[var(--color-accent)] px-8 py-3 font-[var(--font-heading)] text-[13px] font-bold uppercase tracking-wide text-[var(--color-surface)] transition-opacity hover:opacity-80"
+              >
+                Send Message
+              </button>
+              {notice && (
+                <p role="status" className="-mt-2 text-[13px] leading-snug text-[var(--color-text-muted)]">
+                  This is a portfolio demo, so messages are not sent.
+                </p>
+              )}
+            </form>
           </div>
         </div>
       </div>
