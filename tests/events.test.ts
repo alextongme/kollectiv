@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { formatEventDate, isPast, orderEvents } from "../lib/events";
+import { eventDateParts, formatEventDate, isPast, orderEvents } from "../lib/events";
 
 const now = new Date("2026-12-09T12:00:00Z");
 const event = (title: string, date: string | null) => ({ title, date: date ? new Date(date) : null });
@@ -34,5 +34,15 @@ describe("event order", () => {
   test("shows the date and hour in New York time", () => {
     assert.equal(formatEventDate("2027-01-16T03:00:00.000Z"), "Fri, Jan 15, 2027 · 10 PM");
     assert.equal(formatEventDate("2027-01-16T03:30:00.000Z"), "Fri, Jan 15, 2027 · 10:30 PM");
+  });
+
+  test("splits the date for the ticket stub, still in New York time", () => {
+    assert.deepEqual(eventDateParts("2027-01-16T03:00:00.000Z"), {
+      weekday: "Fri",
+      day: "15",
+      month: "Jan",
+      year: "2027",
+      time: "10 PM",
+    });
   });
 });
