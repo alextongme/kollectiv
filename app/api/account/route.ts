@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
+import { viewerOf } from "@/lib/sandbox";
 
 // The columns an account response may carry. The password hash is not one.
 const publicFields = {
@@ -30,14 +31,15 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) {
+  // Only a sandboxed sign-in may write, so this only ever changes the visitor's own copy.
+  const viewer = viewerOf(await getServerSession(authOptions));
+  if (!viewer) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const body = await req.json();
   const artist = await prisma.artist.update({
-    where: { id: (session.user as any).artistId },
+    where: { id: viewer.artistId, sandbox: viewer.sandbox },
     data: {
       firstName: body.firstName,
       lastName: body.lastName,

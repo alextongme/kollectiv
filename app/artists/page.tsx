@@ -1,11 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/lib/auth";
+import { viewerOf, visibleArtists } from "@/lib/sandbox";
 
 export const dynamic = "force-dynamic";
 
 export default async function ArtistsPage() {
+  const viewer = viewerOf(await getServerSession(authOptions));
   const artists = await prisma.artist.findMany({
+    where: visibleArtists(viewer),
     select: {
       id: true,
       username: true,
