@@ -1,18 +1,11 @@
 import { DemoSignup } from "@/components/demo-signup";
+import { FooterTicker } from "@/components/footer-ticker";
 import { RhinoLink } from "@/components/rhino-link";
 
 export function Footer() {
   return (
     <footer className="bg-ink">
-      {/* The colour bar a riso print shop runs along the edge of a sheet: every ink on the site. */}
-      <div className="flex h-1" aria-hidden="true">
-        <span className="flex-1 bg-accent" />
-        <span className="flex-1 bg-riso-orange" />
-        <span className="flex-1 bg-riso-yellow" />
-        <span className="flex-1 bg-riso-green" />
-        <span className="flex-1 bg-riso-aqua" />
-        <span className="flex-1 bg-riso-violet" />
-      </div>
+      <FooterTicker />
 
       {/* Newsletter */}
       <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8">

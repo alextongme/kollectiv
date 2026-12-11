@@ -35,6 +35,12 @@
   --color-riso-violet: #9d7ad2;
 
   --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+
+  /* The footer's ticker tape: moves one of its two identical runs to the left. */
+  --animate-ticker: ticker 90s linear infinite;
+  @keyframes ticker {
+    to { transform: translateX(-50%); }
+  }
 }
 
 @theme inline {
