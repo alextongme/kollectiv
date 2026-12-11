@@ -6,6 +6,9 @@ import { authOptions } from "@/lib/auth";
 import { viewerOf, visiblePosts } from "@/lib/sandbox";
 import { parseId } from "@/lib/validate";
 import { notFound } from "next/navigation";
+import { PostBody } from "@/components/post-body";
+import { PhotoCredit } from "@/components/photo-credit";
+import { creditFor } from "@/lib/photo-credits";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +30,7 @@ export default async function BlogPostPage({
   });
 
   if (!post) notFound();
+  const heroCredit = creditFor(post.imageUrl);
 
   return (
     <article>
@@ -77,9 +81,15 @@ export default async function BlogPostPage({
             <p className="mt-5 text-lg leading-relaxed text-muted sm:text-xl">{post.subtitle}</p>
           )}
 
-          <div className="mt-10 border-t border-line pt-10 whitespace-pre-line text-[17px] leading-[1.85] text-paper/85 sm:text-[18px]">
-            {post.content}
+          <div className="mt-10 border-t border-line pt-10">
+            <PostBody content={post.content} />
           </div>
+
+          {heroCredit && (
+            <p className="mt-12 text-[13px] leading-relaxed text-faint">
+              Header: {heroCredit.shows}. <PhotoCredit credit={heroCredit} />
+            </p>
+          )}
 
           <div className="mt-16 mb-24 border-t border-line pt-8">
             <Link href="/" className={backLink}>
