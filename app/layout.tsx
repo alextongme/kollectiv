@@ -32,7 +32,7 @@ export default function RootLayout({
     <html lang="en" className={`${archivo.variable} ${inter.variable}`}>
       <body>
         {/* DJ Heartstring, Boiler Room: Melbourne (2024), from its most-replayed stretch at 43:12 */}
-        <BackgroundVideo id="bRH1iHOs6ew" start={2592} poster="/images/scenes/dancefloor-crowd.jpg" />
+        <BackgroundVideo src="/video/background.mp4" poster="/images/scenes/laser-show.jpg" />
         <AuthProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />

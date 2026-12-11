@@ -48,15 +48,25 @@ export default async function HomePage() {
           <a href="#watch" className={btnSecondary}>Watch sets</a>
         </div>
         <p className="absolute inset-x-5 bottom-6 text-[12px] text-paper/50">
-          In the background: DJ Heartstring at{" "}
+          In the background: a laser show in Bad Westernkotten, Germany, 2024. Video:{" "}
           <a
-            href="https://www.youtube.com/watch?v=bRH1iHOs6ew"
+            href="https://commons.wikimedia.org/wiki/File:Laserbeam_laser_show_in_Bad_Westernkotten_20240817_212704.webm"
             target="_blank"
             rel="noopener noreferrer"
             className="underline decoration-paper/30 underline-offset-2 transition-colors hocus:text-paper"
           >
-            Boiler Room: Melbourne
+            Nakonana
           </a>
+          ,{" "}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-paper/30 underline-offset-2 transition-colors hocus:text-paper"
+          >
+            CC BY-SA 4.0
+          </a>
+          , trimmed
         </p>
       </section>
 
