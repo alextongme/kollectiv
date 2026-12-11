@@ -5,16 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { useState, useEffect, useRef } from "react";
 import { btnPrimary, btnSecondary, field, label } from "@/lib/ui";
-
-// Each section's riso ink (see globals.css): its hover colour and underline.
-const navLinks = [
-  { href: "/", label: "Blog", tone: "tone-pink" },
-  { href: "/about", label: "About", tone: "tone-violet" },
-  { href: "/artists", label: "Artists", tone: "tone-aqua" },
-  { href: "/events", label: "Events", tone: "tone-yellow" },
-  { href: "/radio", label: "Radio", tone: "tone-green" },
-  { href: "/contact", label: "Contact", tone: "tone-orange" },
-];
+import { sections, inSection } from "@/lib/sections";
 
 const iconLink = "flex h-9 w-9 items-center justify-center text-muted transition-colors hocus:text-paper";
 
@@ -31,8 +22,7 @@ export function Navbar() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const isCurrent = (href: string) =>
-    href === "/" ? pathname === "/" || pathname.startsWith("/blog") : pathname.startsWith(href);
+  const isCurrent = (href: string) => inSection(pathname, href);
 
   useEffect(() => {
     document.body.classList.toggle("mobile-menu-open", mobileOpen);
@@ -130,7 +120,7 @@ export function Navbar() {
 
           {/* Desktop nav */}
           <div className="hidden items-center lg:flex">
-            {navLinks.map((link) => {
+            {sections.map((link) => {
               const current = isCurrent(link.href);
               return (
                 <Link
@@ -220,7 +210,7 @@ export function Navbar() {
         <div id="mobile-menu" className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-ink lg:hidden">
           <div className="h-16 shrink-0" />
           <div className="my-auto flex flex-col items-start px-6 py-8">
-            {navLinks.map((link) => {
+            {sections.map((link) => {
               const current = isCurrent(link.href);
               return (
                 <Link
