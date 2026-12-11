@@ -78,10 +78,10 @@ export default async function ArtistPage({
             </div>
 
             <div className="@container min-w-0 flex-1">
-              <p className="font-wide text-[12px] font-bold uppercase tracking-wider text-faint">
+              <p className="font-wide text-[12px] font-bold uppercase tracking-wider text-riso-aqua">
                 The crew{name && <> · {name}</>}
               </p>
-              <h1 className="font-wide mt-3 text-[min(4.5rem,10cqw)] font-black uppercase leading-[0.95] text-paper [overflow-wrap:anywhere]">
+              <h1 className="font-wide riso-offset tone-aqua mt-3 text-[min(4.5rem,10cqw)] font-black uppercase leading-[0.95] text-paper [overflow-wrap:anywhere]">
                 {artist.username}
               </h1>
               {artist.bio && (
@@ -94,7 +94,7 @@ export default async function ArtistPage({
 
       <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8 sm:py-20">
         {posts.length > 0 && (
-          <section aria-labelledby="artist-posts">
+          <section aria-labelledby="artist-posts" className="tone-pink">
             <SectionTitle id="artist-posts">Posts</SectionTitle>
             <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (
@@ -105,7 +105,7 @@ export default async function ArtistPage({
         )}
 
         {events.length > 0 && (
-          <section aria-labelledby="artist-events" className={posts.length > 0 ? "mt-16 sm:mt-24" : undefined}>
+          <section aria-labelledby="artist-events" className={`tone-yellow ${posts.length > 0 ? "mt-16 sm:mt-24" : ""}`}>
             <SectionTitle id="artist-events">Events</SectionTitle>
             <div className="grid gap-6 sm:grid-cols-2">
               {events.map((event) => (

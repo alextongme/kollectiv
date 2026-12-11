@@ -24,7 +24,7 @@ export default async function ArtistsPage() {
   });
 
   return (
-    <div className="min-h-[85vh]">
+    <div className="tone-aqua min-h-[85vh]">
       <PageHeader label="The crew" title="Artists" aside={`${artists.length} members`} />
 
       {artists.length > 0 ? (
@@ -51,7 +51,7 @@ export default async function ArtistsPage() {
                       </div>
                     )}
                   </div>
-                  <p className="font-wide mt-3 text-[15px] font-black uppercase leading-tight text-paper decoration-accent decoration-2 underline-offset-4 [overflow-wrap:anywhere] group-hocus:underline">
+                  <p className="font-wide mt-3 text-[15px] font-black uppercase leading-tight text-paper decoration-tone decoration-2 underline-offset-4 [overflow-wrap:anywhere] group-hocus:underline">
                     {artist.username}
                   </p>
                   {name && <p className="mt-1 text-[13px] text-muted">{name}</p>}

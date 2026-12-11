@@ -57,7 +57,7 @@ export default async function BlogPostPage({
               <>
                 <Link
                   href={`/artists/${encodeURIComponent(post.artist.username)}`}
-                  className="text-muted transition-colors hocus:text-paper"
+                  className="text-riso-aqua transition-colors hocus:text-paper"
                 >
                   {post.artist.username}
                 </Link>

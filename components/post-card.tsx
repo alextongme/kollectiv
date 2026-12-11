@@ -42,7 +42,7 @@ export function PostCard({ post }: { post: Post }) {
       </div>
       {(post.artist || post.createdAt) && (
         <p className="font-wide mt-4 text-[11px] font-bold uppercase tracking-wider text-faint">
-          {post.artist?.username}
+          <span className="text-riso-aqua">{post.artist?.username}</span>
           {post.artist && post.createdAt && <span aria-hidden="true"> · </span>}
           {post.createdAt && (
             <time dateTime={new Date(post.createdAt).toISOString()}>{formatPostDate(post.createdAt)}</time>

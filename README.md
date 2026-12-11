@@ -31,6 +31,21 @@ For some time now, I've been wanting to start a musical collective/brand of NYC 
 
 The demo is public, so nobody ever signs in to a seed account. Signing in as Mike Demo copies that artist and their posts into a new sandbox: a row with a random `sandbox` id. Seed rows have `sandbox = NULL` and are never written to. Every query that lists artists or posts goes through one helper in [`lib/sandbox.ts`](./lib/sandbox.ts) that returns a Prisma `where` clause: the seed rows, plus the visitor's own sandbox in place of the artist it copied. So one visitor's edits never reach anyone else, and nobody sees the same artist twice. Each new sign-in deletes sandboxes older than 24 hours first, and deleting an artist cascades to their posts.
 
+## Design
+
+The site looks like a riso-printed flyer: black ink on off-white paper, plus a set of RISO's own ink colors, one per section, so the color tells you where you are.
+
+| Section | Ink |
+|---|---|
+| Blog, and every button | Fluorescent Pink `#FF3EA5` |
+| Events | Yellow `#FFE800` |
+| Artists | Aqua `#5EC8E5` |
+| Radio | Fluorescent Green `#44D62C` |
+| Contact | Orange `#FF6C2F` |
+| About | Violet `#9D7AD2` |
+
+Big titles carry their section's ink printed slightly off register, like a two-color print. Artist names are aqua and event dates are yellow wherever they appear. The inks are defined in [`app/globals.css`](./app/globals.css).
+
 ## Run it locally
 
 Set two environment variables first: `DATABASE_URL` (a PostgreSQL connection string) and `NEXTAUTH_SECRET` (any long random string).

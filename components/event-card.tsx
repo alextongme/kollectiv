@@ -95,7 +95,7 @@ function DateStub({ date, past }: { date: Date | string | null; past: boolean })
         <span className={`my-1 block text-[32px] font-black leading-none sm:text-[40px] ${past ? "text-faint" : "text-paper"}`}>
           {d.day}
         </span>
-        <span className={`${small} ${past ? "text-faint" : "text-accent"}`}>{d.month}</span>
+        <span className={`${small} ${past ? "text-faint" : "text-riso-yellow"}`}>{d.month}</span>
         <span className={`${small} text-faint`}>{d.year}</span>
       </span>
     </time>

@@ -25,12 +25,39 @@
   --color-accent-hover: #ff66b8;
   --color-danger: #ff6b5e;
 
+  /* More drums on the press: RISO's own ink colours, one per section, so the
+     colour tells you where you are. Pink (the accent) is the blog and every
+     button; yellow is events, aqua is artists, green is radio. */
+  --color-riso-yellow: #ffe800;
+  --color-riso-aqua: #5ec8e5;
+  --color-riso-green: #44d62c;
+  --color-riso-orange: #ff6c2f;
+  --color-riso-violet: #9d7ad2;
+
   --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-archivo), "Arial Black", ui-sans-serif, sans-serif;
+
+  /* The section's ink. A tone-* class sets it; text-tone, bg-tone and
+     decoration-tone use it. Pink when nothing sets it. */
+  --color-tone: var(--tone, var(--color-accent));
+}
+
+@utility tone-pink { --tone: var(--color-accent); }
+@utility tone-yellow { --tone: var(--color-riso-yellow); }
+@utility tone-aqua { --tone: var(--color-riso-aqua); }
+@utility tone-green { --tone: var(--color-riso-green); }
+@utility tone-orange { --tone: var(--color-riso-orange); }
+@utility tone-violet { --tone: var(--color-riso-violet); }
+
+/* A second ink printed slightly off register under the paper-white type,
+   the way a two-colour riso flyer comes out of the machine. Reads --tone
+   itself: --color-tone is set once on :root, so it would always be pink. */
+@utility riso-offset {
+  text-shadow: 0.05em 0.05em 0 var(--tone, var(--color-accent));
 }
 
 /* Archivo at its widest: lineup-poster caps for titles, nav and labels. */

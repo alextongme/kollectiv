@@ -41,7 +41,7 @@ export default async function BlogPage() {
             <div className="relative w-full">
               <div className="mx-auto max-w-[1400px] px-5 pb-12 pt-16 sm:px-8 md:pb-20">
                 <p className="font-wide text-[12px] font-bold uppercase tracking-wider text-paper/70">
-                  Latest
+                  <span className="text-accent">Latest</span>
                   {hero.artist && <> · {hero.artist.username}</>}
                   {" · "}
                   <time dateTime={new Date(hero.createdAt).toISOString()}>{formatPostDate(hero.createdAt)}</time>

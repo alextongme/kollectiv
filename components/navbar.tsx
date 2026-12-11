@@ -6,13 +6,14 @@ import { useSession, signIn, signOut } from "next-auth/react";
 import { useState, useEffect, useRef } from "react";
 import { btnPrimary, btnSecondary, field, label } from "@/lib/ui";
 
+// Each section's riso ink (see globals.css): its hover colour and underline.
 const navLinks = [
-  { href: "/", label: "Blog" },
-  { href: "/about", label: "About" },
-  { href: "/artists", label: "Artists" },
-  { href: "/events", label: "Events" },
-  { href: "/radio", label: "Radio" },
-  { href: "/contact", label: "Contact" },
+  { href: "/", label: "Blog", tone: "tone-pink" },
+  { href: "/about", label: "About", tone: "tone-violet" },
+  { href: "/artists", label: "Artists", tone: "tone-aqua" },
+  { href: "/events", label: "Events", tone: "tone-yellow" },
+  { href: "/radio", label: "Radio", tone: "tone-green" },
+  { href: "/contact", label: "Contact", tone: "tone-orange" },
 ];
 
 const iconLink = "flex h-9 w-9 items-center justify-center text-muted transition-colors hocus:text-paper";
@@ -122,7 +123,7 @@ export function Navbar() {
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="font-wide relative z-10 text-[17px] font-black uppercase leading-none text-paper"
+            className="font-wide relative z-10 text-[17px] font-black uppercase leading-none text-paper [text-shadow:-1.5px_0_0_var(--color-riso-aqua),1.5px_1.5px_0_var(--color-accent)]"
           >
             THE KOLLECTIVE
           </Link>
@@ -136,12 +137,12 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   aria-current={current ? "page" : undefined}
-                  className={`font-wide relative px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition-colors hocus:text-paper ${
+                  className={`${link.tone} font-wide relative px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition-colors hocus:text-tone ${
                     current ? "text-paper" : "text-muted"
                   }`}
                 >
                   {link.label}
-                  {current && <span className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-accent" aria-hidden="true" />}
+                  {current && <span className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-tone" aria-hidden="true" />}
                 </Link>
               );
             })}
@@ -227,8 +228,8 @@ export function Navbar() {
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
                   aria-current={current ? "page" : undefined}
-                  className={`font-wide py-2.5 text-4xl font-black uppercase transition-colors hocus:text-accent ${
-                    current ? "text-accent" : "text-paper"
+                  className={`${link.tone} font-wide py-2.5 text-4xl font-black uppercase transition-colors hocus:text-tone ${
+                    current ? "text-tone" : "text-paper"
                   }`}
                 >
                   {link.label}

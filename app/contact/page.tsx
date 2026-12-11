@@ -9,12 +9,12 @@ export default function ContactPage() {
   const [notice, setNotice] = useState(false);
 
   return (
-    <div className="min-h-[85vh]">
+    <div className="tone-orange min-h-[85vh]">
       <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24">
         <div className="grid gap-14 lg:grid-cols-2 lg:gap-24">
           <div>
-            <p className="font-wide text-[12px] font-bold uppercase tracking-wider text-faint">Contact</p>
-            <h1 className="font-wide mt-4 text-5xl font-black uppercase leading-[0.95] text-paper sm:text-7xl">
+            <p className="font-wide text-[12px] font-bold uppercase tracking-wider text-tone">Contact</p>
+            <h1 className="font-wide riso-offset mt-4 text-5xl font-black uppercase leading-[0.95] text-paper sm:text-7xl">
               Let&apos;s work.
             </h1>
             <p className="mt-6 text-lg leading-[1.75] text-muted sm:text-xl">

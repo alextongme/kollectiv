@@ -24,7 +24,7 @@ export default async function EventsPage() {
   ].filter((g) => g.events.length > 0);
 
   return (
-    <div>
+    <div className="tone-yellow">
       <PageHeader
         label="NYC"
         title="Events"

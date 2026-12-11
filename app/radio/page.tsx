@@ -22,7 +22,7 @@ const episodes = [
 type Episode = (typeof episodes)[number];
 
 const playerSrc = (ep: Episode, autoPlay: boolean) =>
-  `https://w.soundcloud.com/player/?url=${encodeURIComponent(ep.url)}&color=%23FF3EA5&auto_play=${autoPlay}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
+  `https://w.soundcloud.com/player/?url=${encodeURIComponent(ep.url)}&color=%2344D62C&auto_play=${autoPlay}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
 
 const tabs: { id: Tab; label: string }[] = [
   { id: "soundcloud", label: "SoundCloud" },
@@ -37,7 +37,7 @@ export default function RadioPage() {
   const [autoPlay, setAutoPlay] = useState(false);
 
   return (
-    <div className="min-h-[85vh]">
+    <div className="tone-green min-h-[85vh]">
       <PageHeader
         label="Live from NYC"
         title="Radio"
@@ -53,7 +53,7 @@ export default function RadioPage() {
               onClick={() => setTab(t.id)}
               aria-pressed={tab === t.id}
               className={`font-wide rounded-[2px] px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
-                tab === t.id ? "bg-accent text-ink" : "text-muted hocus:text-paper"
+                tab === t.id ? "bg-tone text-ink" : "text-muted hocus:text-paper"
               }`}
             >
               {t.label}
@@ -90,16 +90,16 @@ export default function RadioPage() {
                       aria-pressed={onDeck}
                       className="group flex w-full items-center gap-5 py-4 text-left sm:gap-10 sm:py-5"
                     >
-                      <span className={`font-wide w-9 shrink-0 text-[13px] font-extrabold tabular-nums sm:w-12 sm:text-[15px] ${onDeck ? "text-accent" : "text-faint"}`}>
+                      <span className={`font-wide w-9 shrink-0 text-[13px] font-extrabold tabular-nums sm:w-12 sm:text-[15px] ${onDeck ? "text-tone" : "text-faint"}`}>
                         {ep.no}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="font-wide block text-lg font-black uppercase leading-tight text-paper decoration-accent decoration-2 underline-offset-4 [overflow-wrap:anywhere] group-hocus:underline sm:text-2xl">
+                        <span className="font-wide block text-lg font-black uppercase leading-tight text-paper decoration-tone decoration-2 underline-offset-4 [overflow-wrap:anywhere] group-hocus:underline sm:text-2xl">
                           {ep.guest}
                         </span>
                         <span className="mt-1 block text-[14px] text-muted">{ep.style}</span>
                       </span>
-                      <span className={`font-wide shrink-0 text-[11px] font-bold uppercase tracking-wider ${onDeck ? "text-accent" : "text-faint"}`}>
+                      <span className={`font-wide shrink-0 text-[11px] font-bold uppercase tracking-wider ${onDeck ? "text-tone" : "text-faint"}`}>
                         {onDeck ? "On deck" : "Play"}
                       </span>
                     </button>

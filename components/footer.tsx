@@ -3,7 +3,17 @@ import { RhinoLink } from "@/components/rhino-link";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-ink">
+    <footer className="bg-ink">
+      {/* The colour bar a riso print shop runs along the edge of a sheet: every ink on the site. */}
+      <div className="flex h-1" aria-hidden="true">
+        <span className="flex-1 bg-accent" />
+        <span className="flex-1 bg-riso-orange" />
+        <span className="flex-1 bg-riso-yellow" />
+        <span className="flex-1 bg-riso-green" />
+        <span className="flex-1 bg-riso-aqua" />
+        <span className="flex-1 bg-riso-violet" />
+      </div>
+
       {/* Newsletter */}
       <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
