@@ -40,7 +40,7 @@ export function Footer() {
           </span>
           <div className="flex items-center gap-3">
             <span className="text-[13px] text-faint">
-              NYC &bull; By Alex Tong
+              NYC
             </span>
             <RhinoLink />
             <a
