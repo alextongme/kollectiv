@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DemoSignup } from "@/components/demo-signup";
 import { FooterTicker } from "@/components/footer-ticker";
 import { RhinoLink } from "@/components/rhino-link";
@@ -32,6 +33,10 @@ export function Footer() {
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-3 px-5 py-6 sm:flex-row sm:px-8">
           <span className="text-[13px] text-faint">
             &copy; THE KOLLECTIVE 2016 &mdash; 2026
+            <span aria-hidden="true"> &bull; </span>
+            <Link href="/credits" className="transition-colors hocus:text-paper">
+              Photo credits
+            </Link>
           </span>
           <div className="flex items-center gap-3">
             <span className="text-[13px] text-faint">

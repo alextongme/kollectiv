@@ -9,7 +9,7 @@
     "lint": "next lint",
     "test": "node --import tsx --experimental-test-module-mocks --disable-warning=ExperimentalWarning --test tests/*.test.ts",
     "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "tsx prisma/seed.ts && tsx prisma/seed-more.ts",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate"
   },
