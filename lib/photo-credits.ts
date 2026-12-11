@@ -181,14 +181,6 @@ export const credits: Credit[] = [
     source: "https://commons.wikimedia.org/wiki/File:Knockdown_Center_-_Oct_2023.jpg",
   },
   {
-    file: "/images/scenes/laser-show.jpg",
-    shows: "Laser show over the crowd at Bad Westernkotten, Germany, August 2024: a still from the clip behind every page, which is trimmed from the same video",
-    author: "Nakonana",
-    license: "CC BY-SA 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Laserbeam_laser_show_in_Bad_Westernkotten_20240817_212704.webm",
-  },
-  {
     file: "/images/scenes/loft-party.jpg",
     shows: "Linientreu club main room, Berlin: mirror ball, green laser fan and blue beams over a small silhouetted dancefloor (low-res original)",
     author: "Spartanischer Esel",

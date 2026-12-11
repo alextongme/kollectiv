@@ -13,7 +13,7 @@ Click **Log in**, then **Try demo**, to sign in as the demo artist (Mike Demo) a
 ## What it does
 
 - **Blog.** Every artist's posts feed one site-wide blog. A YouTube link or a photo link on a line of its own becomes a player or a captioned photo in the post.
-- **Home.** The collective's wordmark over a silent clip of a real laser show behind every page, then rows of upcoming events and full DJ sets to watch, then the latest posts.
+- **Home.** The collective's wordmark over a silent loop from a Boiler Room set behind every page, then rows of upcoming events and full DJ sets to watch, then the latest posts.
 - **Artists.** A page for each member of the crew, with their bio, their posts and their events.
 - **Events.** What the collective has coming up around New York.
 - **Radio.** The mix series, playable from SoundCloud or YouTube.
