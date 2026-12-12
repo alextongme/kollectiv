@@ -16,6 +16,7 @@ export default function AccountPostsPage() {
   const { data: session } = useSession();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (session) {
@@ -31,7 +32,13 @@ export default function AccountPostsPage() {
 
   async function deletePost(id: number) {
     if (!confirm("Delete this post?")) return;
-    await fetch(`/api/blog/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/blog/${id}`, { method: "DELETE" }).catch(() => null);
+    // The row leaves the list only once the server has deleted it.
+    if (!res?.ok) {
+      setError("Not deleted. Please try again.");
+      return;
+    }
+    setError("");
     setPosts((prev) => prev.filter((p) => p.id !== id));
   }
 
@@ -45,6 +52,11 @@ export default function AccountPostsPage() {
 
   return (
     <div className="flex flex-col">
+      {error && (
+        <p role="alert" className="border-b border-line p-5 text-[13px] leading-snug text-danger sm:px-8">
+          {error}
+        </p>
+      )}
       {posts.map((post) => (
         <div
           key={post.id}
