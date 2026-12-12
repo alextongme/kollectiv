@@ -6,7 +6,6 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
     "test": "node --import tsx --experimental-test-module-mocks --disable-warning=ExperimentalWarning --test tests/*.test.ts",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts && tsx prisma/seed-more.ts",
