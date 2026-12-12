@@ -9,6 +9,11 @@ import { prisma } from "./prisma";
 
 export const SANDBOX_HOURS = 24;
 
+/** When a sandbox made at `createdAt` may be deleted, in milliseconds since the epoch. */
+export function sandboxExpiry(createdAt: Date) {
+  return createdAt.getTime() + SANDBOX_HOURS * 60 * 60 * 1000;
+}
+
 /** Who is looking: their sandbox, and the seed artist their copy replaces. */
 export type Viewer = { artistId: number; sandbox: string; originId: number | null } | null;
 

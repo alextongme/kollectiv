@@ -17,7 +17,9 @@ const artist = {
   username: "nightowl",
   email: "owl@example.com",
   password: bcrypt.hashSync("right-password", 4),
+  createdAt: new Date("2026-01-01T00:00:00Z"),
 };
+const day = 24 * 60 * 60 * 1000;
 
 beforeEach(reset);
 
@@ -49,6 +51,7 @@ describe("login with username and password", () => {
       email: "owl@example.com",
       sandbox: "s1",
       originId: null,
+      expiresAt: artist.createdAt.getTime() + day,
     });
     assert.deepEqual(calls[0].args, { where: { username: "nightowl" } });
   });
@@ -56,11 +59,19 @@ describe("login with username and password", () => {
   test("signing in to a seed account yields a private copy, never the seed row", async () => {
     returns("artist.findUnique", { ...artist, sandbox: null, firstName: "Night", lastName: null, imageUrl: null, bio: "Owl" });
     returns("blogPost.findMany", [{ title: "Set list", subtitle: null, content: "x", imageUrl: null, createdAt: new Date(0) }]);
-    returns("artist.create", { id: 50, username: "nightowl-abc123", email: null, sandbox: "s9" });
+    const made = new Date();
+    returns("artist.create", { id: 50, username: "nightowl-abc123", email: null, sandbox: "s9", createdAt: made });
 
     const user = await authorize({ username: "nightowl", password: "right-password" });
 
-    assert.deepEqual(user, { id: "50", name: "nightowl-abc123", email: null, sandbox: "s9", originId: 7 });
+    assert.deepEqual(user, {
+      id: "50",
+      name: "nightowl-abc123",
+      email: null,
+      sandbox: "s9",
+      originId: 7,
+      expiresAt: made.getTime() + day,
+    });
     const create = calls.find((call) => call.method === "create")!;
     assert.match(create.args.data.username, /^nightowl-[0-9a-f]{6}$/);
     assert.ok(create.args.data.sandbox);
@@ -76,7 +87,7 @@ describe("login with username and password", () => {
   test("clears sandboxes older than a day before making a new one", async () => {
     returns("artist.findUnique", { ...artist, sandbox: null });
     returns("blogPost.findMany", []);
-    returns("artist.create", { id: 50, username: "nightowl-abc123", email: null, sandbox: "s9" });
+    returns("artist.create", { id: 50, username: "nightowl-abc123", email: null, sandbox: "s9", createdAt: new Date() });
 
     await authorize({ username: "nightowl", password: "right-password" });
 
@@ -97,20 +108,32 @@ describe("login with username and password", () => {
 });
 
 describe("session token", () => {
-  test("stores the artist id as a number, the username and the sandbox at sign-in", async () => {
-    const token = await jwt({ token: {}, user: { id: "7", name: "nightowl", sandbox: "s1", originId: 3 } });
+  test("stores the artist id as a number, the username, the sandbox and its expiry at sign-in", async () => {
+    const expiresAt = Date.now() + day;
+    const token = await jwt({ token: {}, user: { id: "7", name: "nightowl", sandbox: "s1", originId: 3, expiresAt } });
 
     assert.equal(token.artistId, 7);
     assert.equal(token.username, "nightowl");
     assert.equal(token.sandbox, "s1");
     assert.equal(token.originId, 3);
+    assert.equal(token.expiresAt, expiresAt);
   });
 
-  test("is left unchanged on later requests", async () => {
-    const existing = { artistId: 7, username: "nightowl", sub: "7" };
+  test("is left unchanged on later requests while the sandbox lives", async () => {
+    const existing = { artistId: 7, username: "nightowl", sub: "7", expiresAt: Date.now() + 60_000 };
     const token = await jwt({ token: { ...existing }, user: undefined });
 
     assert.deepEqual(token, existing);
+  });
+
+  test("ends once the sandbox is a day old, however often the visitor came back", async () => {
+    const expired = { artistId: 7, username: "nightowl", sub: "7", expiresAt: Date.now() - 1 };
+    await assert.rejects(jwt({ token: expired, user: undefined }));
+  });
+
+  test("ends a token issued before sign-ins carried an expiry", async () => {
+    const old = { artistId: 7, username: "nightowl", sub: "7" };
+    await assert.rejects(jwt({ token: old, user: undefined }));
   });
 
   test("passes the artist id and username through to the session", async () => {

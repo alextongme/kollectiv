@@ -2,7 +2,7 @@ import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
-import { cloneSeedArtist, SANDBOX_HOURS } from "./sandbox";
+import { cloneSeedArtist, sandboxExpiry, SANDBOX_HOURS } from "./sandbox";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -37,6 +37,8 @@ export const authOptions: NextAuthOptions = {
           email: me.email,
           sandbox: me.sandbox,
           originId: isSeed ? artist.id : null,
+          // The sign-in ends when its sandbox can be deleted, never later.
+          expiresAt: sandboxExpiry(me.createdAt),
         };
         return user;
       },
@@ -51,6 +53,14 @@ export const authOptions: NextAuthOptions = {
         token.username = user.name;
         token.sandbox = (user as any).sandbox;
         token.originId = (user as any).originId;
+        token.expiresAt = (user as any).expiresAt;
+      }
+      // NextAuth re-issues the token with a fresh maxAge on every session check,
+      // so a visitor who keeps coming back would stay signed in to a sandbox that
+      // has been deleted. Throwing here makes NextAuth clear the cookie and answer
+      // with no session. A token without an expiry predates this check, so it ends too.
+      if (typeof token.expiresAt !== "number" || Date.now() >= token.expiresAt) {
+        throw new Error("This demo sign-in has outlived its sandbox");
       }
       return token;
     },
