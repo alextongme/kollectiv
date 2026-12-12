@@ -51,9 +51,9 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.artistId = Number(user.id);
         token.username = user.name;
-        token.sandbox = (user as any).sandbox;
-        token.originId = (user as any).originId;
-        token.expiresAt = (user as any).expiresAt;
+        token.sandbox = user.sandbox;
+        token.originId = user.originId;
+        token.expiresAt = user.expiresAt;
       }
       // NextAuth re-issues the token with a fresh maxAge on every session check,
       // so a visitor who keeps coming back would stay signed in to a sandbox that
@@ -66,10 +66,10 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).artistId = token.artistId;
-        (session.user as any).username = token.username;
-        (session.user as any).sandbox = token.sandbox;
-        (session.user as any).originId = token.originId;
+        session.user.artistId = token.artistId;
+        session.user.username = token.username;
+        session.user.sandbox = token.sandbox;
+        session.user.originId = token.originId;
       }
       return session;
     },

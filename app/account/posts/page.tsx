@@ -23,7 +23,7 @@ export default function AccountPostsPage() {
       fetch("/api/blog")
         .then((r) => r.json())
         .then((data) => {
-          const artistId = (session.user as any).artistId;
+          const artistId = session.user.artistId;
           setPosts(data.filter((p: any) => p.artistId === artistId));
           setLoading(false);
         });
