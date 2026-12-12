@@ -30,8 +30,13 @@ export const metadata: Metadata = {
   openGraph: { title, description, siteName: "THE KOLLECTIVE", type: "website" },
   twitter: { card: "summary_large_image", title, description },
   // The page search engines should list is alextong.me/kollective, which shows
-  // this app full-window in a frame.
-  robots: { index: false, follow: true },
+  // this app full-window in a frame. indexifembedded lets Google read this app
+  // as part of that page; without it the framing page looks empty to Google.
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: { index: false, follow: true, indexifembedded: true },
+  },
 };
 
 export default function RootLayout({
