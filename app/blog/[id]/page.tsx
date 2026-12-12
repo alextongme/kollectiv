@@ -32,6 +32,12 @@ export default async function BlogPostPage({
 
   if (!post) notFound();
   const heroCredit = creditFor(post.imageUrl);
+  // The post published before this one, to read next.
+  const next = await prisma.blogPost.findFirst({
+    where: { AND: [visiblePosts(viewer), { createdAt: { lt: post.createdAt } }] },
+    select: { id: true, title: true },
+    orderBy: { createdAt: "desc" },
+  });
 
   return (
     <article>
@@ -93,11 +99,22 @@ export default async function BlogPostPage({
             </p>
           )}
 
-          <div className="mt-16 mb-24 border-t border-line pt-8">
+          <div className="mt-16 mb-24 flex flex-wrap items-start justify-between gap-x-10 gap-y-4 border-t border-line pt-8">
             <Link href="/" className={backLink}>
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
               All posts
             </Link>
+            {next && (
+              <Link href={`/blog/${next.id}`} className="group max-w-sm sm:text-right">
+                <span className="font-wide flex min-h-10 items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted transition-colors group-hocus:text-paper sm:justify-end">
+                  Next post
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
+                </span>
+                <span className="font-heading text-lg font-bold leading-snug text-paper decoration-accent decoration-2 underline-offset-4 group-hocus:underline">
+                  {next.title}
+                </span>
+              </Link>
+            )}
           </div>
         </div>
       </div>

@@ -9,6 +9,7 @@ type Event = {
   imageUrl: string | null;
   date: Date | string | null;
   venue: string | null;
+  artist?: { username: string } | null;
 };
 
 // An event as a ticket: the flyer photo, a tear line, then a stub with the
@@ -44,7 +45,7 @@ export function EventCard({
         <div className="flex gap-4 sm:gap-7">
           <DateStub date={event.date} past={past} />
           <div className="min-w-0 flex-1">
-            <EventMeta date={event.date} venue={event.venue} past={past} />
+            <EventMeta date={event.date} venue={event.venue} past={past} artist={event.artist} />
             <h3 className="font-heading text-2xl font-bold leading-tight text-paper">
               {event.title}
             </h3>

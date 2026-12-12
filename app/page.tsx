@@ -96,7 +96,7 @@ export default async function HomePage() {
         )}
 
         <div id="watch" className="scroll-mt-16">
-          <Shelf id="watch-title" title="Watch">
+          <Shelf id="watch-title" title="Watch" href="/radio" linkLabel="Radio mixes">
             {sets.map((set) => (
               <li key={set.id} className={shelfItem}>
                 <YouTubeEmbed id={set.id} />
