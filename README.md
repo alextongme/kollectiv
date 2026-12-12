@@ -4,7 +4,7 @@
 
 A home for a collective of NYC DJs and producers: a shared music blog fed by every artist's own posts, artist pages, upcoming events and a radio mix series.
 
-**Live demo: https://kollectiv-iota.vercel.app/**
+**Live demo: [alextong.me/kollective](https://alextong.me/kollective?utm_source=github&utm_medium=bio&utm_campaign=evergreen&utm_content=description)**
 
 ![THE KOLLECTIVE home page: the latest blog post as a full-width hero under the site navigation](./docs/home.jpg)
 

@@ -9,6 +9,18 @@ import { sections, inSection } from "@/lib/sections";
 
 const iconLink = "flex h-9 w-9 items-center justify-center text-muted transition-colors hocus:text-paper";
 
+// On alextong.me this app runs in a frame (alextong.me/kollective), and the
+// page around it decides where Back goes: the page the visitor came from, or
+// alextong.me/work. A click with a modifier key keeps the link's own behaviour
+// (a new tab). The message carries no data and the page checks who sent it,
+// so any target origin is fine.
+function backToSite(event: React.MouseEvent<HTMLAnchorElement>) {
+  if (window.parent === window || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  window.parent.postMessage({ type: "portfolio-app:back" }, "*");
+}
+
 export function Navbar() {
   const { data: session } = useSession();
   const router = useRouter();
@@ -110,13 +122,25 @@ export function Navbar() {
     <>
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-line bg-ink">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 sm:px-8">
-          <Link
-            href="/"
-            onClick={() => setMobileOpen(false)}
-            className="font-wide relative z-10 text-[17px] font-black uppercase leading-none text-paper [text-shadow:-1.5px_0_0_var(--color-riso-aqua),1.5px_1.5px_0_var(--color-accent)]"
-          >
-            THE KOLLECTIVE
-          </Link>
+          <div className="relative z-10 flex items-center">
+            <a
+              href="https://alextong.me/work"
+              target="_top"
+              onClick={backToSite}
+              className="font-wide -ml-2 flex items-center gap-1.5 px-2 py-2 text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hocus:text-paper"
+            >
+              <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              Back
+            </a>
+            <span className="mr-3 ml-1 h-4 w-px bg-line" aria-hidden="true" />
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              className="font-wide text-[17px] font-black uppercase leading-none text-paper [text-shadow:-1.5px_0_0_var(--color-riso-aqua),1.5px_1.5px_0_var(--color-accent)]"
+            >
+              THE KOLLECTIVE
+            </Link>
+          </div>
 
           {/* Desktop nav */}
           <div className="hidden items-center lg:flex">

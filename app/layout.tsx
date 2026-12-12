@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   title: "THE KOLLECTIVE — NYC Music & Culture",
   description:
     "A global community of creative artists blogging about fashion, music, and culture from New York City.",
+  // The page search engines should list is alextong.me/kollective, which shows
+  // this app full-window in a frame.
+  robots: { index: false, follow: true },
 };
 
 export default function RootLayout({

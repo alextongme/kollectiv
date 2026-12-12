@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "kollectiv-iota.vercel.app" }],
+      "destination": "https://alextong.me/kollective",
+      "permanent": true
+    }
+  ]
+}
