@@ -29,6 +29,9 @@ export const metadata: Metadata = {
   description,
   openGraph: { title, description, siteName: "THE KOLLECTIVE", type: "website" },
   twitter: { card: "summary_large_image", title, description },
+  // The page search engines should list is alextong.me/kollective, which shows
+  // this app full-window in a frame.
+  robots: { index: false, follow: true },
 };
 
 export default function RootLayout({
