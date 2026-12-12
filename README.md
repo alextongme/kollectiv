@@ -69,6 +69,8 @@ The crew is fictional; the clubs, parties, records and artists they write about 
 
 The tests cover login (the password check and what goes into the session token), that every route which needs a login answers 401 without one, that only a post's author can edit or delete it, and which fields the API routes read and write. CI runs the tests, a type check and a production build on every push and pull request.
 
+`npm run test:integration` checks the demo sandbox against a real PostgreSQL database: that visitors never see each other's copies, that deleting a copy deletes its posts, and that copies older than a day are cleared. It writes to the database in `DATABASE_URL`, so point it at a throwaway one, pushed and seeded. CI runs it against a fresh Postgres container on every push.
+
 ## Built with
 
 - Next.js 15 (App Router) and React 19
