@@ -3,6 +3,7 @@ import { parseBlocks } from "@/lib/post-blocks";
 import { creditFor } from "@/lib/photo-credits";
 import { YouTubeEmbed } from "@/components/youtube-embed";
 import { PhotoCredit } from "@/components/photo-credit";
+import { canOptimize } from "@/lib/image-hosts";
 
 // A post's text, with any YouTube links and photo links on a line of their
 // own turned into players and photos (see lib/post-blocks.ts).
@@ -24,6 +25,7 @@ export function PostBody({ content }: { content: string | null }) {
               <div className="relative aspect-[3/2] w-full overflow-hidden rounded-sm border border-line bg-raised">
                 <Image
                   src={block.src}
+                  unoptimized={!canOptimize(block.src)}
                   alt={credit?.shows ?? ""}
                   fill
                   className="object-cover"

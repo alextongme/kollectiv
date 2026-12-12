@@ -6,6 +6,7 @@ import { useSession, signIn, signOut } from "next-auth/react";
 import { useState, useEffect, useRef } from "react";
 import { btnPrimary, btnSecondary, field, label } from "@/lib/ui";
 import { sections, inSection } from "@/lib/sections";
+import { DEMO_FULL, TOO_MANY_ATTEMPTS } from "@/lib/sign-in-limit";
 
 const iconLink = "flex h-9 w-9 items-center justify-center text-muted transition-colors hocus:text-paper";
 
@@ -75,7 +76,11 @@ export function Navbar() {
       setLoginError(
         result?.error === "CredentialsSignin"
           ? "Wrong username or password."
-          : "Could not log in. Please try again."
+          : result?.error === TOO_MANY_ATTEMPTS
+            ? "Too many tries. Wait a few minutes and try again."
+            : result?.error === DEMO_FULL
+              ? "The demo is full right now. Please try again later."
+              : "Could not log in. Please try again."
       );
       return;
     }

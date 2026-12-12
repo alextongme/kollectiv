@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
 import { cloneSeedArtist, sandboxExpiry, SANDBOX_HOURS } from "./sandbox";
+import { clientAddress, takeAttempt, TOO_MANY_ATTEMPTS } from "./sign-in-limit";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -12,8 +13,11 @@ export const authOptions: NextAuthOptions = {
         username: { label: "Username", type: "text" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.username || !credentials?.password) return null;
+
+        // Before the lookup and bcrypt, so a flood of attempts costs nothing.
+        if (!takeAttempt(clientAddress(req?.headers))) throw new Error(TOO_MANY_ATTEMPTS);
 
         const artist = await prisma.artist.findUnique({
           where: { username: credentials.username },

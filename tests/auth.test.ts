@@ -3,10 +3,19 @@ import { beforeEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
 import { authOptions } from "../lib/auth";
+import { MAX_SANDBOXES } from "../lib/sandbox";
+import {
+  ATTEMPTS_PER_WINDOW,
+  clientAddress,
+  DEMO_FULL,
+  resetAttempts,
+  TOO_MANY_ATTEMPTS,
+} from "../lib/sign-in-limit";
 
 // NextAuth keeps the function passed to CredentialsProvider under `options`.
 const authorize = (authOptions.providers[0] as any).options.authorize as (
-  credentials?: Record<string, string>
+  credentials?: Record<string, string>,
+  req?: { headers: Record<string, string> }
 ) => Promise<{ id: string; name: string; email: string | null } | null>;
 
 const jwt = authOptions.callbacks!.jwt as (params: any) => Promise<any>;
@@ -21,7 +30,10 @@ const artist = {
 };
 const day = 24 * 60 * 60 * 1000;
 
-beforeEach(reset);
+beforeEach(() => {
+  reset();
+  resetAttempts();
+});
 
 describe("login with username and password", () => {
   test("rejects a missing username or password without a database lookup", async () => {
@@ -104,6 +116,60 @@ describe("login with username and password", () => {
 
     assert.ok(user);
     assert.ok(!JSON.stringify(user).includes(artist.password));
+  });
+});
+
+describe("bounding the public demo", () => {
+  const from = (ip: string) => ({ headers: { "x-real-ip": ip } });
+
+  test("allows a few attempts per address, then refuses before any database lookup", async () => {
+    returns("artist.findUnique", artist);
+    for (let i = 0; i < ATTEMPTS_PER_WINDOW; i++) {
+      assert.equal(await authorize({ username: "nightowl", password: "wrong-password" }, from("1.2.3.4")), null);
+    }
+    const lookups = calls.length;
+
+    await assert.rejects(
+      authorize({ username: "nightowl", password: "right-password" }, from("1.2.3.4")),
+      { message: TOO_MANY_ATTEMPTS }
+    );
+    assert.equal(calls.length, lookups);
+  });
+
+  test("counts each address on its own", async () => {
+    returns("artist.findUnique", null);
+    for (let i = 0; i < ATTEMPTS_PER_WINDOW; i++) {
+      await authorize({ username: "nobody", password: "x" }, from("1.2.3.4"));
+    }
+    assert.equal(await authorize({ username: "nobody", password: "x" }, from("5.6.7.8")), null);
+  });
+
+  test("reads the address from x-real-ip, else the first x-forwarded-for entry", () => {
+    assert.equal(clientAddress({ "x-real-ip": "1.2.3.4", "x-forwarded-for": "9.9.9.9" }), "1.2.3.4");
+    assert.equal(clientAddress({ "x-forwarded-for": "5.6.7.8, 10.0.0.1" }), "5.6.7.8");
+    assert.equal(clientAddress({}), "unknown");
+    assert.equal(clientAddress(undefined), "unknown");
+  });
+
+  test("a seed sign-in copies nothing while the most sandboxes are in use", async () => {
+    returns("artist.findUnique", { ...artist, sandbox: null });
+    returns("artist.count", MAX_SANDBOXES);
+
+    await assert.rejects(authorize({ username: "nightowl", password: "right-password" }), { message: DEMO_FULL });
+
+    // Expired sandboxes are still cleared first, so a full demo frees up as they age out.
+    assert.ok(calls.some((call) => call.method === "deleteMany"));
+    assert.ok(!calls.some((call) => call.method === "create"));
+  });
+
+  test("a seed sign-in goes ahead below the limit", async () => {
+    returns("artist.findUnique", { ...artist, sandbox: null });
+    returns("artist.count", MAX_SANDBOXES - 1);
+    returns("blogPost.findMany", []);
+    returns("artist.create", { id: 50, username: "nightowl-abc123", email: null, sandbox: "s9", createdAt: new Date() });
+
+    const user = await authorize({ username: "nightowl", password: "right-password" });
+    assert.equal(user?.id, "50");
   });
 });
 

@@ -10,6 +10,7 @@ import { isPast, orderEvents } from "@/lib/events";
 import { PostCard } from "@/components/post-card";
 import { EventCard } from "@/components/event-card";
 import { SectionTitle } from "@/components/page-header";
+import { canOptimize } from "@/lib/image-hosts";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,7 @@ export default async function ArtistPage({
               {artist.imageUrl ? (
                 <Image
                   src={artist.imageUrl}
+                  unoptimized={!canOptimize(artist.imageUrl)}
                   alt={name || artist.username}
                   fill
                   className="object-cover"

@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { PostBody } from "@/components/post-body";
 import { PhotoCredit } from "@/components/photo-credit";
 import { creditFor } from "@/lib/photo-credits";
+import { canOptimize } from "@/lib/image-hosts";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function BlogPostPage({
         <div className="relative h-[45vh] w-full overflow-hidden sm:h-[60vh]">
           <Image
             src={post.imageUrl}
+            unoptimized={!canOptimize(post.imageUrl)}
             alt=""
             fill
             className="object-cover"

@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { prisma } from "../../lib/prisma";
 import { authOptions } from "../../lib/auth";
 import { SANDBOX_HOURS, viewerOf, visibleArtists, visiblePosts } from "../../lib/sandbox";
+import { resetAttempts } from "../../lib/sign-in-limit";
 
 const authorize = (authOptions.providers[0] as any).options.authorize;
 const jwt = authOptions.callbacks!.jwt as (params: any) => Promise<any>;
@@ -20,6 +21,8 @@ const made: string[] = [];
 // "Try demo": sign in to the seed demo account, then turn the result into a
 // session the way NextAuth does.
 async function tryDemo() {
+  // Every sign-in here comes from one address; the per-address limit has its own tests.
+  resetAttempts();
   const user = await authorize({ username: "mikedemo", password: "demo123" });
   assert.ok(user, "the seeded demo account signs in");
   const token = await jwt({ token: {}, user });

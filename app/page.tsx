@@ -11,6 +11,7 @@ import { PostCard, formatPostDate } from "@/components/post-card";
 import { SectionTitle } from "@/components/page-header";
 import { Shelf, shelfItem } from "@/components/shelf";
 import { YouTubeEmbed } from "@/components/youtube-embed";
+import { canOptimize } from "@/lib/image-hosts";
 
 export const dynamic = "force-dynamic";
 
@@ -121,6 +122,7 @@ export default async function HomePage() {
                 {latest.imageUrl && (
                   <Image
                     src={latest.imageUrl}
+                    unoptimized={!canOptimize(latest.imageUrl)}
                     alt=""
                     fill
                     priority
