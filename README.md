@@ -61,7 +61,7 @@ Then open http://localhost:3000. `db:push` creates the tables and `db:seed` empt
 
 ## Photos and videos
 
-The crew is fictional; the clubs, parties, records and artists they write about are real, and every fact about them was checked against published sources. Post and event photos are real nights from Wikimedia Commons, used under CC0, CC BY or CC BY-SA and credited on each post and at `/credits` ([`lib/photo-credits.ts`](./lib/photo-credits.ts)). Every set and music video is an embed of the official upload by Boiler Room, the festival or the artist. The one video hosted here is the background clip, trimmed from a CC BY-SA Commons video and credited the same way.
+The crew is fictional; the clubs, parties, records and artists they write about are real, and every fact about them was checked against published sources. Post and event photos are real nights from Wikimedia Commons, used under CC0, CC BY or CC BY-SA and credited on each post and at `/credits` ([`lib/photo-credits.ts`](./lib/photo-credits.ts)). Every set and music video is an embed of the official upload by Boiler Room, the festival or the artist. The one video hosted here is the background clip, a trimmed loop from DJ HEARTSTRING's set at Boiler Room Melbourne, credited to Boiler Room on the home page.
 
 ## Tests
 
