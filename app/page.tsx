@@ -11,6 +11,7 @@ import { PostCard, formatPostDate } from "@/components/post-card";
 import { SectionTitle } from "@/components/page-header";
 import { Shelf, shelfItem } from "@/components/shelf";
 import { YouTubeEmbed } from "@/components/youtube-embed";
+import { canOptimize } from "@/lib/image-hosts";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function HomePage() {
           New York City · Est. 2016
         </p>
         <h1 className="font-wide riso-offset mt-5 text-[clamp(2.25rem,10.5vw,10rem)] font-black uppercase leading-[0.88] text-paper">
-          The<br />Kollective
+          THE<br />KOLLECTIVE
         </h1>
         <p className="mt-7 max-w-xl text-lg leading-relaxed text-paper/80 sm:text-2xl">
           New York club culture, from the floor up.
@@ -121,6 +122,7 @@ export default async function HomePage() {
                 {latest.imageUrl && (
                   <Image
                     src={latest.imageUrl}
+                    unoptimized={!canOptimize(latest.imageUrl)}
                     alt=""
                     fill
                     priority

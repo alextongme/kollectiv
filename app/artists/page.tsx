@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { viewerOf, visibleArtists } from "@/lib/sandbox";
 import { realName } from "@/lib/artist";
 import { PageHeader } from "@/components/page-header";
+import { canOptimize } from "@/lib/image-hosts";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function ArtistsPage() {
                     {artist.imageUrl ? (
                       <Image
                         src={artist.imageUrl}
+                        unoptimized={!canOptimize(artist.imageUrl)}
                         alt=""
                         fill
                         className="object-cover"

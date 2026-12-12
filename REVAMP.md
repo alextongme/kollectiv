@@ -2,7 +2,7 @@
 
 ## The Starting Point
 
-Kollectiv is a music collective platform I originally built years ago — a full-stack JavaScript application with a classic MERN-era architecture. Express server, React 15 class components, raw SQL queries via pg-promise, manual JWT authentication, Webpack 1, Babel 6 — the works. It was a product of its time, but the tech debt had compounded to the point where making any change felt like archaeology.
+THE KOLLECTIVE is a music collective platform I originally built years ago — a full-stack JavaScript application with a classic MERN-era architecture. Express server, React 15 class components, raw SQL queries via pg-promise, manual JWT authentication, Webpack 1, Babel 6 — the works. It was a product of its time, but the tech debt had compounded to the point where making any change felt like archaeology.
 
 The codebase had all the hallmarks of an early-career project that shipped and then ossified:
 
@@ -97,7 +97,7 @@ router.get('/', (req, res) => {
 The Next.js route handlers are more concise and co-located with their URL paths:
 
 ```typescript
-// New: app/api/blog/route.ts
+// New, as first written: app/api/blog/route.ts
 export async function GET() {
   const posts = await prisma.blogPost.findMany({
     include: { artist: true },
@@ -174,9 +174,13 @@ Tailwind eliminated the CSS files entirely. Every style is co-located with the m
 | Styling | Per-component CSS | Tailwind CSS |
 | Build | Webpack 1 + Babel 6 | Next.js (zero-config) |
 | Components | Class components, prop drilling | Server/client split, hooks |
-| Deployment | Heroku with manual scripts | Vercel-ready (or any Node host) |
+| Deployment | Heroku with manual scripts | Vercel |
 
-The PostgreSQL database is unchanged. The feature set is preserved. The codebase is smaller, type-safe, and built on actively maintained frameworks.
+The revamp kept the PostgreSQL tables as they were, except the 2016 `songs_mixes` table, which the Prisma schema never mapped; the Radio page lists its mixes in code. The feature set is preserved. The codebase is smaller, type-safe, and built on actively maintained frameworks.
+
+## Since the revamp
+
+The schema has changed twice since. Events gained `event_date` and `venue` columns, so the Events page can show and sort dates. Artists and blog posts gained a `sandbox` column: signing in to the public demo now makes a private copy of the demo artist and their posts for that visitor, deleted after 24 hours, and every query that lists artists or posts filters on it (see How it works in the [README](./README.md)). The `GET /api/blog` handler above now applies that filter too.
 
 ## Takeaways
 

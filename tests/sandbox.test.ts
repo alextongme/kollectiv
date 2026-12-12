@@ -39,7 +39,7 @@ async function tryDemo(cloneId: number) {
     "blogPost.findMany",
     seedPosts.filter((post) => post.artistId === demo.id).map(({ title }) => ({ title }))
   );
-  returns("artist.create", { id: cloneId, username: "copy", email: null, sandbox: "from-create" });
+  returns("artist.create", { id: cloneId, username: "copy", email: null, sandbox: "from-create", createdAt: new Date() });
   const user = await authorize({ username: "demo", password: "demo123" });
 
   // Rebuild the rows a database would now hold from what the sign-in wrote.

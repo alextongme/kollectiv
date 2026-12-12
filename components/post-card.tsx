@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { canOptimize } from "@/lib/image-hosts";
 
 type Post = {
   id: number;
@@ -26,6 +27,7 @@ export function PostCard({ post }: { post: Post }) {
         {post.imageUrl ? (
           <Image
             src={post.imageUrl}
+            unoptimized={!canOptimize(post.imageUrl)}
             alt=""
             fill
             className="object-cover"

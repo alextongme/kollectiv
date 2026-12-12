@@ -24,7 +24,7 @@ export async function GET() {
   }
 
   const artist = await prisma.artist.findUnique({
-    where: { id: (session.user as any).artistId },
+    where: { id: session.user.artistId },
     select: publicFields,
   });
 

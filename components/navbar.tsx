@@ -6,6 +6,7 @@ import { useSession, signIn, signOut } from "next-auth/react";
 import { useState, useEffect, useRef } from "react";
 import { btnPrimary, btnSecondary, field, label } from "@/lib/ui";
 import { sections, inSection } from "@/lib/sections";
+import { DEMO_FULL, TOO_MANY_ATTEMPTS } from "@/lib/sign-in-limit";
 
 const iconLink = "flex h-9 w-9 items-center justify-center text-muted transition-colors hocus:text-paper";
 
@@ -21,6 +22,7 @@ export function Navbar() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loginError, setLoginError] = useState("");
 
   const isCurrent = (href: string) => inSection(pathname, href);
 
@@ -66,7 +68,22 @@ export function Navbar() {
 
   async function finishLogin(user: string, pass: string) {
     setLoading(true);
-    await signIn("credentials", { username: user, password: pass, redirect: false });
+    setLoginError("");
+    const result = await signIn("credentials", { username: user, password: pass, redirect: false });
+    if (!result?.ok || result.error) {
+      // The dialog stays open so the visitor can try again.
+      setLoading(false);
+      setLoginError(
+        result?.error === "CredentialsSignin"
+          ? "Wrong username or password."
+          : result?.error === TOO_MANY_ATTEMPTS
+            ? "Too many tries. Wait a few minutes and try again."
+            : result?.error === DEMO_FULL
+              ? "The demo is full right now. Please try again later."
+              : "Could not log in. Please try again."
+      );
+      return;
+    }
     // Server-rendered pages now show this visitor's own copies.
     router.refresh();
     setLoading(false);
@@ -261,6 +278,7 @@ export function Navbar() {
         onClose={() => {
           setUsername("");
           setPassword("");
+          setLoginError("");
         }}
         className="login m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-sm border border-line bg-raised p-0 text-paper shadow-float"
       >
@@ -290,6 +308,11 @@ export function Navbar() {
                 className={field}
               />
             </div>
+            {loginError && (
+              <p role="alert" className="text-[13px] leading-snug text-danger">
+                {loginError}
+              </p>
+            )}
             <button type="submit" disabled={loading} className={`${btnPrimary} mt-2`}>
               {loading ? "Logging in…" : "Log in"}
             </button>

@@ -6,7 +6,7 @@ A home for a collective of NYC DJs and producers: a shared music blog fed by eve
 
 **Live demo: https://kollectiv-iota.vercel.app/**
 
-![THE KOLLECTIVE home page: the latest blog post as a full-width hero under the site navigation](./docs/home.jpg)
+![THE KOLLECTIVE home page: the wordmark over the Boiler Room clip that loops behind every page](./docs/home.jpg)
 
 Click **Log in**, then **Try demo**, to sign in as the demo artist (Mike Demo) and write, edit or delete posts. Each visitor gets a private copy of the demo account: what you write, edit or delete is seen only by you, and it is cleared after 24 hours. Everyone else sees the original sample data.
 
@@ -61,13 +61,15 @@ Then open http://localhost:3000. `db:push` creates the tables and `db:seed` empt
 
 ## Photos and videos
 
-The crew is fictional; the clubs, parties, records and artists they write about are real, and every fact about them was checked against published sources. Post and event photos are real nights from Wikimedia Commons, used under CC0, CC BY or CC BY-SA and credited on each post and at `/credits` ([`lib/photo-credits.ts`](./lib/photo-credits.ts)). Every set and music video is an embed of the official upload by Boiler Room, the festival or the artist. The one video hosted here is the background clip, trimmed from a CC BY-SA Commons video and credited the same way.
+The crew is fictional; the clubs, parties, records and artists they write about are real, and every fact about them was checked against published sources. Post and event photos are real nights from Wikimedia Commons, used under CC0, CC BY or CC BY-SA and credited on each post and at `/credits` ([`lib/photo-credits.ts`](./lib/photo-credits.ts)). Every set and music video is an embed of the official upload by Boiler Room, the festival or the artist. The one video hosted here is the background clip, a trimmed loop from DJ HEARTSTRING's set at Boiler Room Melbourne, credited to Boiler Room on the home page.
 
 ## Tests
 
 `npm test` runs the test suite with Node's built-in test runner. It needs no database and no environment variables, because the Prisma client is replaced with a fake.
 
 The tests cover login (the password check and what goes into the session token), that every route which needs a login answers 401 without one, that only a post's author can edit or delete it, and which fields the API routes read and write. CI runs the tests, a type check and a production build on every push and pull request.
+
+`npm run test:integration` checks the demo sandbox against a real PostgreSQL database: that visitors never see each other's copies, that deleting a copy deletes its posts, and that copies older than a day are cleared. It writes to the database in `DATABASE_URL`, so point it at a throwaway one, pushed and seeded. CI runs it against a fresh Postgres container on every push.
 
 ## Built with
 

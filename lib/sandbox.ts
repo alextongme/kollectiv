@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
+import { DEMO_FULL } from "./sign-in-limit";
 
 // The public demo is shared, so nobody signs into a seed account. Each sign-in
 // gets a private copy of that artist (a "sandbox"): the copy and its posts are
@@ -8,6 +9,14 @@ import { prisma } from "./prisma";
 // rows have sandbox = NULL and are never written to.
 
 export const SANDBOX_HOURS = 24;
+
+/** The most sandboxes that may exist at once. Each is one artist and a handful of posts. */
+export const MAX_SANDBOXES = 500;
+
+/** When a sandbox made at `createdAt` may be deleted, in milliseconds since the epoch. */
+export function sandboxExpiry(createdAt: Date) {
+  return createdAt.getTime() + SANDBOX_HOURS * 60 * 60 * 1000;
+}
 
 /** Who is looking: their sandbox, and the seed artist their copy replaces. */
 export type Viewer = { artistId: number; sandbox: string; originId: number | null } | null;
@@ -37,7 +46,10 @@ export function visibleArtists(viewer: Viewer) {
   return { OR: [seed, { sandbox: viewer.sandbox }] };
 }
 
-/** Copies a seed artist and their posts into a new sandbox, after clearing expired ones. */
+/**
+ * Copies a seed artist and their posts into a new sandbox, after clearing
+ * expired ones. Throws DEMO_FULL instead when MAX_SANDBOXES are still in use.
+ */
 export async function cloneSeedArtist(seed: {
   id: number;
   username: string;
@@ -49,6 +61,10 @@ export async function cloneSeedArtist(seed: {
   const cutoff = new Date(Date.now() - SANDBOX_HOURS * 60 * 60 * 1000);
   // Deleting an artist cascades to their posts.
   await prisma.artist.deleteMany({ where: { sandbox: { not: null }, createdAt: { lt: cutoff } } });
+
+  // Every sandbox left is under a day old.
+  const live = await prisma.artist.count({ where: { sandbox: { not: null } } });
+  if ((live ?? 0) >= MAX_SANDBOXES) throw new Error(DEMO_FULL);
 
   const posts =
     (await prisma.blogPost.findMany({

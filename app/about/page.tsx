@@ -12,7 +12,7 @@ export default function AboutPage() {
               About · Est. 2016 · New York City
             </p>
             <h1 className="font-wide riso-offset mt-5 text-[11cqw] font-black uppercase leading-[0.9] text-paper">
-              The<br />Kollective
+              THE<br />KOLLECTIVE
             </h1>
           </div>
 
