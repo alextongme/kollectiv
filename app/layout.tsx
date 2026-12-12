@@ -5,6 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { AuthProvider } from "@/components/auth-provider";
 import { BackgroundVideo } from "@/components/background-video";
+import { btnPrimary } from "@/lib/ui";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -49,8 +50,15 @@ export default function RootLayout({
         />
         <AuthProvider>
           <div className="flex min-h-screen flex-col">
+            {/* First thing a keyboard reaches: jumps past the navigation */}
+            <a
+              href="#main"
+              className={`${btnPrimary} sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2.5 focus:z-[60] focus:px-6 focus:py-3`}
+            >
+              Skip to content
+            </a>
             <Navbar />
-            <main className="flex-1">{children}</main>
+            <main id="main" className="flex-1 scroll-mt-16">{children}</main>
             <Footer />
           </div>
         </AuthProvider>
