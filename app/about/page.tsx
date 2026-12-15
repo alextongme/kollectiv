@@ -1,9 +1,14 @@
 import Link from "next/link";
 import { btnPrimary, btnSecondary } from "@/lib/ui";
+import { InkTrail } from "@/components/ink-trail";
 
 export default function AboutPage() {
   return (
-    <div className="tone-violet min-h-[85vh]">
+    <div className="tone-violet relative min-h-[85vh]">
+      {/* DEMO ONLY (ui-ideas): the home hero's ink trail, mounted here too
+          because this page needs no database to render locally. Remove this
+          line and the `relative` above before merging. */}
+      <InkTrail />
       <div className="mx-auto max-w-[1400px] px-5 py-20 sm:px-8 sm:py-28">
         <div className="grid gap-14 lg:grid-cols-2 lg:gap-24">
           {/* Sized in container units, so the wordmark always fills its column */}
