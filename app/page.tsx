@@ -12,6 +12,7 @@ import { SectionTitle } from "@/components/page-header";
 import { Shelf, shelfItem } from "@/components/shelf";
 import { YouTubeEmbed } from "@/components/youtube-embed";
 import { canOptimize } from "@/lib/image-hosts";
+import { InkTrail } from "@/components/ink-trail";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ export default async function HomePage() {
     <div>
       {/* The wordmark over the live set playing behind every page */}
       <section className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center px-5 py-20 text-center sm:px-8">
+        <InkTrail />
         <p className="font-wide text-[12px] font-bold uppercase tracking-[0.2em] text-paper/70">
           New York City · Est. 2016
         </p>
