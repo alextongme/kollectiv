@@ -37,7 +37,7 @@ export default async function EventsPage() {
           {groups.map((group, g) => (
             <section key={group.id} aria-labelledby={`events-${group.id}`} className={g > 0 ? "mt-16 sm:mt-24" : undefined}>
               <SectionTitle id={`events-${group.id}`}>{group.title}</SectionTitle>
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 {group.events.map((event, i) => (
                   <EventCard key={event.id} event={event} past={false} priority={g === 0 && i < 2}>
                     <div className="mt-auto pt-6">
@@ -55,7 +55,7 @@ export default async function EventsPage() {
           {past.length > 0 && (
             <section aria-labelledby="events-past" className={groups.length > 0 ? "mt-16 sm:mt-24" : undefined}>
               <SectionTitle id="events-past">Past</SectionTitle>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {past.map((event) => (
                   <EventCard key={event.id} event={event} past />
                 ))}

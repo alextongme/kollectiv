@@ -109,7 +109,7 @@ export default async function ArtistPage({
         {events.length > 0 && (
           <section aria-labelledby="artist-events" className={`tone-yellow ${posts.length > 0 ? "mt-16 sm:mt-24" : ""}`}>
             <SectionTitle id="artist-events">Events</SectionTitle>
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {events.map((event) => (
                 <EventCard key={event.id} event={event} past={isPast(event, now)} />
               ))}
