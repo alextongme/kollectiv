@@ -144,7 +144,7 @@ export function Navbar() {
               href="https://alextong.me/work"
               target="_top"
               onClick={backToSite}
-              className="font-wide -ml-2 flex items-center gap-1.5 px-2 py-2 text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hocus:text-paper"
+              className="font-wide -ml-2 flex items-center gap-1.5 px-2 py-2 max-sm:min-h-10 max-sm:min-w-10 max-sm:justify-center text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hocus:text-paper"
             >
               <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
               {/* The arrow alone where the word would push the logo onto two
