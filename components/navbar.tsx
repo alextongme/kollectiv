@@ -147,7 +147,10 @@ export function Navbar() {
               className="font-wide -ml-2 flex items-center gap-1.5 px-2 py-2 text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hocus:text-paper"
             >
               <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-              Back
+              {/* The arrow alone where the word would push the logo onto two
+                  lines: on phones, and on narrow laptops once the section
+                  links show. Screen readers still hear where it goes. */}
+              <span className="max-sm:sr-only lg:max-[1152px]:sr-only">alextong.me</span>
             </a>
             <span className="mr-3 ml-1 h-4 w-px bg-line" aria-hidden="true" />
             <Link
